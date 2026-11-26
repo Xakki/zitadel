@@ -1,0 +1,23 @@
+{
+  "id": "1000034426",
+  "login": "ivan.test",
+  "client_id": "clientID",
+  "psuid": "1.AAAAAA.synthetic-psuid",
+  "emails": [
+    "first@example.com",
+    "default@example.com"
+  ],
+  "default_email": "default@example.com",
+  "first_name": "Ivan",
+  "last_name": "Testov",
+  "display_name": "ivan",
+  "real_name": "Ivan Testov",
+  "sex": null,
+  "default_phone": {
+    "id": 12345678,
+    "number": "+70000000000"
+  },
+  "default_avatar_id": "31804/synthetic-avatar-1",
+  "is_avatar_empty": false,
+  "unknown_field": "ignored"
+}
