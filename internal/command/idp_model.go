@@ -47,6 +47,8 @@ type OAuthIDPWriteModel struct {
 	Scopes                []string
 	IDAttribute           string
 	UsePKCE               bool
+	Icon                  string
+	FieldMapping          *idp.OAuthFieldMapping
 	idp.Options
 
 	State domain.IDPState
@@ -76,6 +78,8 @@ func (wm *OAuthIDPWriteModel) reduceAddedEvent(e *idp.OAuthIDPAddedEvent) {
 	wm.Scopes = e.Scopes
 	wm.IDAttribute = e.IDAttribute
 	wm.UsePKCE = e.UsePKCE
+	wm.Icon = e.Icon
+	wm.FieldMapping = normalizedFieldMapping(e.FieldMapping)
 	wm.Options = e.Options
 	wm.State = domain.IDPStateActive
 }
@@ -108,7 +112,21 @@ func (wm *OAuthIDPWriteModel) reduceChangedEvent(e *idp.OAuthIDPChangedEvent) {
 	if e.UsePKCE != nil {
 		wm.UsePKCE = *e.UsePKCE
 	}
+	if e.Icon != nil {
+		wm.Icon = *e.Icon
+	}
+	if e.FieldMapping != nil {
+		wm.FieldMapping = normalizedFieldMapping(e.FieldMapping)
+	}
 	wm.Options.ReduceChanges(e.OptionChanges)
+}
+
+// normalizedFieldMapping returns nil for an empty mapping.
+func normalizedFieldMapping(mapping *idp.OAuthFieldMapping) *idp.OAuthFieldMapping {
+	if mapping.IsEmpty() {
+		return nil
+	}
+	return mapping
 }
 
 func (wm *OAuthIDPWriteModel) NewChanges(
@@ -123,6 +141,8 @@ func (wm *OAuthIDPWriteModel) NewChanges(
 	scopes []string,
 	usePKCE bool,
 	options idp.Options,
+	icon *string,
+	fieldMapping *idp.OAuthFieldMapping,
 ) ([]idp.OAuthIDPChanges, error) {
 	changes := make([]idp.OAuthIDPChanges, 0)
 	var clientSecret *crypto.CryptoValue
@@ -161,6 +181,12 @@ func (wm *OAuthIDPWriteModel) NewChanges(
 	opts := wm.Options.Changes(options)
 	if !opts.IsZero() {
 		changes = append(changes, idp.ChangeOAuthOptions(opts))
+	}
+	if icon != nil && wm.Icon != *icon {
+		changes = append(changes, idp.ChangeOAuthIcon(*icon))
+	}
+	if fieldMapping != nil && !wm.FieldMapping.Equal(fieldMapping) {
+		changes = append(changes, idp.ChangeOAuthFieldMapping(normalizedFieldMapping(fieldMapping)))
 	}
 	return changes, nil
 }
@@ -201,7 +227,7 @@ func (wm *OAuthIDPWriteModel) ToProvider(callbackURL string, idpAlg crypto.Encry
 		wm.Name,
 		wm.UserEndpoint,
 		func() providers.User {
-			return oauth.NewUserMapper(wm.IDAttribute)
+			return oauth.NewUserMapper(wm.IDAttribute, oauth.WithFieldMapping(wm.FieldMapping.ToProvider()))
 		},
 		httpClient,
 		opts...,
@@ -223,6 +249,7 @@ type OIDCIDPWriteModel struct {
 	Scopes           []string
 	IsIDTokenMapping bool
 	UsePKCE          bool
+	Icon             string
 	idp.Options
 
 	State domain.IDPState
@@ -264,6 +291,7 @@ func (wm *OIDCIDPWriteModel) reduceAddedEvent(e *idp.OIDCIDPAddedEvent) {
 	wm.Scopes = e.Scopes
 	wm.IsIDTokenMapping = e.IsIDTokenMapping
 	wm.UsePKCE = e.UsePKCE
+	wm.Icon = e.Icon
 	wm.Options = e.Options
 	wm.State = domain.IDPStateActive
 }
@@ -290,6 +318,9 @@ func (wm *OIDCIDPWriteModel) reduceChangedEvent(e *idp.OIDCIDPChangedEvent) {
 	if e.UsePKCE != nil {
 		wm.UsePKCE = *e.UsePKCE
 	}
+	if e.Icon != nil {
+		wm.Icon = *e.Icon
+	}
 	wm.Options.ReduceChanges(e.OptionChanges)
 }
 
@@ -302,6 +333,7 @@ func (wm *OIDCIDPWriteModel) NewChanges(
 	scopes []string,
 	idTokenMapping, usePKCE bool,
 	options idp.Options,
+	icon *string,
 ) ([]idp.OIDCIDPChanges, error) {
 	changes := make([]idp.OIDCIDPChanges, 0)
 	var clientSecret *crypto.CryptoValue
@@ -334,6 +366,9 @@ func (wm *OIDCIDPWriteModel) NewChanges(
 	opts := wm.Options.Changes(options)
 	if !opts.IsZero() {
 		changes = append(changes, idp.ChangeOIDCOptions(opts))
+	}
+	if icon != nil && wm.Icon != *icon {
+		changes = append(changes, idp.ChangeOIDCIcon(*icon))
 	}
 	return changes, nil
 }

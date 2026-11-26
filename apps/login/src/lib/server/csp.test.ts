@@ -10,7 +10,7 @@ describe("buildCSP", () => {
     expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("style-src 'self' 'unsafe-inline'");
     expect(csp).toContain("font-src 'self'");
-    expect(csp).toContain("img-src 'self'");
+    expect(csp).toContain("img-src 'self' data:");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
   });
@@ -18,8 +18,18 @@ describe("buildCSP", () => {
   test("adds serviceUrl to img-src and font-src", () => {
     const csp = buildCSP({ serviceUrl: "https://my-instance.zitadel.cloud" });
 
-    expect(csp).toContain("img-src 'self' https://my-instance.zitadel.cloud");
+    expect(csp).toContain("img-src 'self' data: https://my-instance.zitadel.cloud");
     expect(csp).toContain("font-src 'self' https://my-instance.zitadel.cloud");
+  });
+
+  test("allows data: only for img-src", () => {
+    const csp = buildCSP({ serviceUrl: "https://example.com" });
+    const directivesWithData = csp
+      .split("; ")
+      .filter((directive) => directive.split(" ").includes("data:"))
+      .map((directive) => directive.split(" ")[0]);
+
+    expect(directivesWithData).toEqual(["img-src"]);
   });
 
   test("keeps frame-ancestors as 'none' when iframeOrigins is empty", () => {
@@ -43,7 +53,7 @@ describe("buildCSP", () => {
       iframeOrigins: ["https://portal.mycompany.com"],
     });
 
-    expect(csp).toContain("img-src 'self' https://zitadel.mycompany.com");
+    expect(csp).toContain("img-src 'self' data: https://zitadel.mycompany.com");
     expect(csp).toContain("font-src 'self' https://zitadel.mycompany.com");
     expect(csp).toContain("frame-ancestors https://portal.mycompany.com");
     expect(csp).not.toContain("frame-ancestors 'none'");

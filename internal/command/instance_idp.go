@@ -632,6 +632,10 @@ func (c *Commands) prepareAddInstanceOAuthProvider(a *instance.Aggregate, writeM
 		if provider.IDAttribute = strings.TrimSpace(provider.IDAttribute); provider.IDAttribute == "" {
 			return nil, zerrors.ThrowInvalidArgument(nil, "INST-sdf3f", "Errors.Invalid.Argument")
 		}
+		icon, fieldMapping, err := normalizeOAuthIconAndFieldMapping(provider.Icon, provider.FieldMapping)
+		if err != nil {
+			return nil, err
+		}
 		return func(ctx context.Context, filter preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
 			events, err := filter(ctx, writeModel.Query())
 			if err != nil {
@@ -645,23 +649,24 @@ func (c *Commands) prepareAddInstanceOAuthProvider(a *instance.Aggregate, writeM
 			if err != nil {
 				return nil, err
 			}
-			return []eventstore.Command{
-				instance.NewOAuthIDPAddedEvent(
-					ctx,
-					&a.Aggregate,
-					writeModel.ID,
-					provider.Name,
-					provider.ClientID,
-					secret,
-					provider.AuthorizationEndpoint,
-					provider.TokenEndpoint,
-					provider.UserEndpoint,
-					provider.IDAttribute,
-					provider.Scopes,
-					provider.UsePKCE,
-					provider.IDPOptions,
-				),
-			}, nil
+			event := instance.NewOAuthIDPAddedEvent(
+				ctx,
+				&a.Aggregate,
+				writeModel.ID,
+				provider.Name,
+				provider.ClientID,
+				secret,
+				provider.AuthorizationEndpoint,
+				provider.TokenEndpoint,
+				provider.UserEndpoint,
+				provider.IDAttribute,
+				provider.Scopes,
+				provider.UsePKCE,
+				provider.IDPOptions,
+			)
+			event.Icon = icon
+			event.FieldMapping = fieldMapping
+			return []eventstore.Command{event}, nil
 		}, nil
 	}
 }
@@ -688,6 +693,10 @@ func (c *Commands) prepareUpdateInstanceOAuthProvider(a *instance.Aggregate, wri
 		}
 		if provider.IDAttribute = strings.TrimSpace(provider.IDAttribute); provider.IDAttribute == "" {
 			return nil, zerrors.ThrowInvalidArgument(nil, "INST-JKD3h", "Errors.Invalid.Argument")
+		}
+		icon, fieldMapping, err := normalizeOAuthIconAndFieldMappingChanges(provider.Icon, provider.FieldMapping)
+		if err != nil {
+			return nil, err
 		}
 		return func(ctx context.Context, filter preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
 			events, err := filter(ctx, writeModel.Query())
@@ -716,6 +725,8 @@ func (c *Commands) prepareUpdateInstanceOAuthProvider(a *instance.Aggregate, wri
 				provider.Scopes,
 				provider.UsePKCE,
 				provider.IDPOptions,
+				icon,
+				fieldMapping,
 			)
 			if err != nil || event == nil {
 				return nil, err
@@ -739,6 +750,10 @@ func (c *Commands) prepareAddInstanceOIDCProvider(a *instance.Aggregate, writeMo
 		if provider.ClientSecret = strings.TrimSpace(provider.ClientSecret); provider.ClientSecret == "" {
 			return nil, zerrors.ThrowInvalidArgument(nil, "INST-Sfdf4", "Errors.Invalid.Argument")
 		}
+		icon, err := normalizeIDPIcon(provider.Icon)
+		if err != nil {
+			return nil, err
+		}
 		return func(ctx context.Context, filter preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
 			events, err := filter(ctx, writeModel.Query())
 			if err != nil {
@@ -752,21 +767,21 @@ func (c *Commands) prepareAddInstanceOIDCProvider(a *instance.Aggregate, writeMo
 			if err != nil {
 				return nil, err
 			}
-			return []eventstore.Command{
-				instance.NewOIDCIDPAddedEvent(
-					ctx,
-					&a.Aggregate,
-					writeModel.ID,
-					provider.Name,
-					provider.Issuer,
-					provider.ClientID,
-					secret,
-					provider.Scopes,
-					provider.IsIDTokenMapping,
-					provider.UsePKCE,
-					provider.IDPOptions,
-				),
-			}, nil
+			event := instance.NewOIDCIDPAddedEvent(
+				ctx,
+				&a.Aggregate,
+				writeModel.ID,
+				provider.Name,
+				provider.Issuer,
+				provider.ClientID,
+				secret,
+				provider.Scopes,
+				provider.IsIDTokenMapping,
+				provider.UsePKCE,
+				provider.IDPOptions,
+			)
+			event.Icon = icon
+			return []eventstore.Command{event}, nil
 		}, nil
 	}
 }
@@ -784,6 +799,10 @@ func (c *Commands) prepareUpdateInstanceOIDCProvider(a *instance.Aggregate, writ
 		}
 		if provider.ClientID = strings.TrimSpace(provider.ClientID); provider.ClientID == "" {
 			return nil, zerrors.ThrowInvalidArgument(nil, "INST-Db3bs", "Errors.Invalid.Argument")
+		}
+		icon, err := normalizeIDPIconChange(provider.Icon)
+		if err != nil {
+			return nil, err
 		}
 		return func(ctx context.Context, filter preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
 			events, err := filter(ctx, writeModel.Query())
@@ -810,6 +829,7 @@ func (c *Commands) prepareUpdateInstanceOIDCProvider(a *instance.Aggregate, writ
 				provider.IsIDTokenMapping,
 				provider.UsePKCE,
 				provider.IDPOptions,
+				icon,
 			)
 			if err != nil || event == nil {
 				return nil, err

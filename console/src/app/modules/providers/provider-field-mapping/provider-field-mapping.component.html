@@ -1,0 +1,60 @@
+<div class="field-mapping">
+  @for (target of targets; track target) {
+    <div class="field-mapping-row">
+      <div class="field-mapping-row-header">
+        <span class="field-mapping-label">{{ i18nKey(target) | translate }}</span>
+        <code class="field-mapping-target cnsl-secondary-text">{{ target }}</code>
+        <span class="fill-space"></span>
+        <button
+          type="button"
+          mat-icon-button
+          [disabled]="disabled || value[target].length >= maxPaths"
+          [matTooltip]="'IDP.FIELDMAPPING.ADDPATH' | translate"
+          (click)="addPath(target)"
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+      @if (value[target].length === 0) {
+        <p class="field-mapping-empty cnsl-secondary-text">{{ 'IDP.FIELDMAPPING.DEFAULT' | translate }}</p>
+      }
+      @for (path of value[target]; track $index; let i = $index) {
+        <div class="field-mapping-path">
+          <span class="field-mapping-index cnsl-secondary-text">{{ i + 1 }}.</span>
+          <cnsl-form-field class="field-mapping-input">
+            <input
+              cnslInput
+              [value]="path"
+              [disabled]="disabled"
+              [attr.maxlength]="maxLength"
+              [attr.aria-label]="(i18nKey(target) | translate) + ' ' + (i + 1)"
+              [placeholder]="'IDP.FIELDMAPPING.PATHPLACEHOLDER' | translate"
+              (input)="updatePath(target, i, $event)"
+            />
+          </cnsl-form-field>
+          <button
+            type="button"
+            mat-icon-button
+            color="warn"
+            [disabled]="disabled"
+            [matTooltip]="'ACTIONS.REMOVE' | translate"
+            (click)="removePath(target, i)"
+          >
+            <i class="las la-minus-circle"></i>
+          </button>
+        </div>
+        @if (isPathTooLong(path)) {
+          <span class="cnsl-error">{{ 'IDP.FIELDMAPPING.PATHTOOLONG' | translate: { max: maxLength } }}</span>
+        }
+      }
+      @if ((target === 'email' || target === 'email_verified') && emailVerifiedConflict) {
+        <span class="cnsl-error">{{ 'IDP.FIELDMAPPING.EMAILVERIFIEDSINGLEEMAIL' | translate }}</span>
+      }
+      @if (value[target].length >= maxPaths) {
+        <span class="field-mapping-hint cnsl-secondary-text">{{
+          'IDP.FIELDMAPPING.MAXPATHS' | translate: { max: maxPaths }
+        }}</span>
+      }
+    </div>
+  }
+</div>

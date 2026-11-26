@@ -19,6 +19,7 @@ export class ProviderOptionsComponent implements OnChanges, OnDestroy {
     isCreationAllowed: new FormControl(true, []),
     isLinkingAllowed: new FormControl(true, []),
     autoLinking: new FormControl(AutoLinkingOption.AUTO_LINKING_OPTION_UNSPECIFIED, []),
+    assumeEmailVerified: new FormControl(false, []),
   });
 
   public linkingTypes: AutoLinkingOption[] = [
@@ -36,6 +37,7 @@ export class ProviderOptionsComponent implements OnChanges, OnDestroy {
         opt.setIsCreationAllowed(value.isCreationAllowed);
         opt.setIsLinkingAllowed(value.isLinkingAllowed);
         opt.setAutoLinking(value.autoLinking);
+        opt.setAssumeEmailVerified(!!value.assumeEmailVerified);
         this.optionsChanged.emit(opt);
       }
     });

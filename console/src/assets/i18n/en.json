@@ -2280,7 +2280,9 @@
         "0": "Disabled",
         "1": "Check for existing Username",
         "2": "Check for existing Email"
-      }
+      },
+      "ASSUMEEMAILVERIFIED": "Provider guarantees verified emails",
+      "ASSUMEEMAILVERIFIED_DESC": "If selected, Zitadel treats the email returned by this provider as verified and trusts it for account linking by email. Enable only if the provider verifies every email address it returns."
     },
     "OWNERTYPES": {
       "0": "unknown",
@@ -2416,7 +2418,43 @@
     "ISIDTOKENMAPPING": "Map from the ID token",
     "ISIDTOKENMAPPING_DESC": "If selected, provider information gets mapped from the ID token, not from the userinfo endpoint.",
     "USEPKCE": "Use PKCE",
-    "USEPKCE_DESC": "Determines whether the code_challenge and code_challenge_method params are included in the auth request"
+    "USEPKCE_DESC": "Determines whether the code_challenge and code_challenge_method params are included in the auth request",
+    "ICON": {
+      "TITLE": "Icon",
+      "DESCRIPTION": "Shown on the login button of this provider. Paste SVG markup, a data URI (data:image/...) or raw base64, or upload an image file. Leave empty to remove the icon.",
+      "PLACEHOLDER": "<svg ...>...</svg> or data:image/png;base64,...",
+      "UPLOAD": "Upload image",
+      "CLEAR": "Remove icon",
+      "PREVIEW": "Icon preview",
+      "PREVIEWFAILED": "The value cannot be displayed as an image. Check the SVG markup, data URI or base64.",
+      "FILETOOLARGE": "The image file is too large (max {{max}} KiB).",
+      "TOOLONG": "The icon value is too long (max {{max}} characters)."
+    },
+    "FIELDMAPPING": {
+      "TITLE": "Field mapping",
+      "DESCRIPTION": "Defines which attributes of the user info response fill the Zitadel user fields. List JSON paths per field in priority order; the first path with a value is used. Dotted paths (user.email) and array indexes (emails.0) are supported. Email verified must describe the same value as the email path, so when it is mapped, email may have only one path.",
+      "PRESET": "Preset",
+      "PRESETNONE": "No preset",
+      "PRESETAPPLIED": "Preset {{name}} applied: ID attribute set to \"{{idAttribute}}\" and the field mapping filled in. Review the values and save to apply them.",
+      "DEFAULT": "Not mapped.",
+      "ADDPATH": "Add JSON path",
+      "PATHPLACEHOLDER": "e.g. user.email or emails.0",
+      "PATHTOOLONG": "A path can have at most {{max}} characters.",
+      "MAXPATHS": "At most {{max}} paths per field.",
+      "EMAILVERIFIEDSINGLEEMAIL": "When email verified is mapped, email may have only one path.",
+      "TARGETS": {
+        "EMAIL": "Email",
+        "EMAIL_VERIFIED": "Email verified",
+        "GIVEN_NAME": "Given name",
+        "FAMILY_NAME": "Family name",
+        "DISPLAY_NAME": "Display name",
+        "NICKNAME": "Nickname",
+        "PREFERRED_USERNAME": "Preferred username",
+        "PHONE": "Phone",
+        "AVATAR_URL": "Avatar URL",
+        "PREFERRED_LANGUAGE": "Preferred language"
+      }
+    }
   },
   "MFA": {
     "LIST": {

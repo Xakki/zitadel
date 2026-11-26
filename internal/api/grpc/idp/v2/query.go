@@ -102,6 +102,8 @@ func configToPb(config *query.IDPTemplate) *idp_pb.IDPConfig {
 			IsAutoCreation:    config.IsAutoCreation,
 			IsAutoUpdate:      config.IsAutoUpdate,
 			AutoLinking:       AutoLinkingOptionToPb(config.AutoLinking),
+
+			AssumeEmailVerified: config.AssumeEmailVerified,
 		},
 	}
 	if config.OAuthIDPTemplate != nil {

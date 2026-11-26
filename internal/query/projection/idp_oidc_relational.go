@@ -249,5 +249,9 @@ func (p *relationalTablesProjection) reduceOIDCIDPChangedColumns(payload *domain
 		payloadChanged = true
 		payload.UsePKCE = *idpEvent.UsePKCE
 	}
+	if idpEvent.Icon != nil && *idpEvent.Icon != payload.Icon {
+		payloadChanged = true
+		payload.Icon = *idpEvent.Icon
+	}
 	return payloadChanged
 }

@@ -22,6 +22,12 @@ type GenericOAuthProvider struct {
 	IDAttribute           string
 	UsePKCE               bool
 	IDPOptions            idp.Options
+	// Icon of the login button as SVG markup, data URI or raw base64.
+	// On update nil keeps the current icon and an empty string removes it.
+	Icon *string
+	// FieldMapping of the user info response.
+	// On update nil keeps the current mapping and an empty mapping removes it.
+	FieldMapping *idp.OAuthFieldMapping
 }
 
 type GenericOIDCProvider struct {
@@ -33,6 +39,9 @@ type GenericOIDCProvider struct {
 	IsIDTokenMapping bool
 	UsePKCE          bool
 	IDPOptions       idp.Options
+	// Icon of the login button as SVG markup, data URI or raw base64.
+	// On update nil keeps the current icon and an empty string removes it.
+	Icon *string
 }
 
 type JWTProvider struct {

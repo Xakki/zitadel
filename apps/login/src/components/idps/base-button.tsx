@@ -12,6 +12,8 @@ export type SignInWithIdentityProviderProps = DetailedHTMLProps<
 > & {
   name?: string;
   e2e?: string;
+  /** Normalized IdP icon as a data URI (e.g. data:image/svg+xml;base64,...); empty when none is configured. */
+  icon?: string;
 };
 
 // Helper function to get default IDP button appearance from centralized theme system
@@ -21,7 +23,10 @@ function getDefaultIdpButtonAppearance(): string {
   return appearance?.["idp-button"] || "border border-divider-light dark:border-divider-dark"; // Fallback to basic border
 }
 
-export const BaseButton = forwardRef<HTMLButtonElement, SignInWithIdentityProviderProps>(function BaseButton(props, ref) {
+export const BaseButton = forwardRef<HTMLButtonElement, SignInWithIdentityProviderProps>(function BaseButton(
+  { icon: _icon, ...props },
+  ref,
+) {
   const formStatus = useFormStatus();
   const buttonRoundness = getComponentRoundness("button");
   const idpButtonAppearance = getDefaultIdpButtonAppearance();

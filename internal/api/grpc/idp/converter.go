@@ -277,6 +277,46 @@ func OptionsToCommand(options *idp_pb.Options) idp.Options {
 		IsAutoCreation:    options.IsAutoCreation,
 		IsAutoUpdate:      options.IsAutoUpdate,
 		AutoLinkingOption: autoLinkingOptionToCommand(options.AutoLinking),
+
+		AssumeEmailVerified: options.AssumeEmailVerified,
+	}
+}
+
+// OAuthFieldMappingToCommand converts the field mapping; nil stays nil.
+func OAuthFieldMappingToCommand(mapping *idp_pb.OAuthFieldMapping) *idp.OAuthFieldMapping {
+	if mapping == nil {
+		return nil
+	}
+	return &idp.OAuthFieldMapping{
+		Email:             mapping.GetEmail(),
+		EmailVerified:     mapping.GetEmailVerified(),
+		GivenName:         mapping.GetGivenName(),
+		FamilyName:        mapping.GetFamilyName(),
+		DisplayName:       mapping.GetDisplayName(),
+		Nickname:          mapping.GetNickname(),
+		PreferredUsername: mapping.GetPreferredUsername(),
+		Phone:             mapping.GetPhone(),
+		AvatarURL:         mapping.GetAvatarUrl(),
+		PreferredLanguage: mapping.GetPreferredLanguage(),
+	}
+}
+
+// OAuthFieldMappingToPb converts the field mapping; nil stays nil.
+func OAuthFieldMappingToPb(mapping *idp.OAuthFieldMapping) *idp_pb.OAuthFieldMapping {
+	if mapping.IsEmpty() {
+		return nil
+	}
+	return &idp_pb.OAuthFieldMapping{
+		Email:             mapping.Email,
+		EmailVerified:     mapping.EmailVerified,
+		GivenName:         mapping.GivenName,
+		FamilyName:        mapping.FamilyName,
+		DisplayName:       mapping.DisplayName,
+		Nickname:          mapping.Nickname,
+		PreferredUsername: mapping.PreferredUsername,
+		Phone:             mapping.Phone,
+		AvatarUrl:         mapping.AvatarURL,
+		PreferredLanguage: mapping.PreferredLanguage,
 	}
 }
 
@@ -432,14 +472,18 @@ func configToPb(config *query.IDPTemplate) *idp_pb.ProviderConfig {
 			IsAutoCreation:    config.IsAutoCreation,
 			IsAutoUpdate:      config.IsAutoUpdate,
 			AutoLinking:       autoLinkingOptionToPb(config.AutoLinking),
+
+			AssumeEmailVerified: config.AssumeEmailVerified,
 		},
 	}
 	if config.OAuthIDPTemplate != nil {
 		oauthConfigToPb(providerConfig, config.OAuthIDPTemplate)
+		providerConfig.GetOauth().Icon = config.Icon
 		return providerConfig
 	}
 	if config.OIDCIDPTemplate != nil {
 		oidcConfigToPb(providerConfig, config.OIDCIDPTemplate)
+		providerConfig.GetOidc().Icon = config.Icon
 		return providerConfig
 	}
 	if config.JWTIDPTemplate != nil {
@@ -512,6 +556,7 @@ func oauthConfigToPb(providerConfig *idp_pb.ProviderConfig, template *query.OAut
 			Scopes:                template.Scopes,
 			IdAttribute:           template.IDAttribute,
 			UsePkce:               template.UsePKCE,
+			FieldMapping:          OAuthFieldMappingToPb(template.FieldMapping),
 		},
 	}
 }

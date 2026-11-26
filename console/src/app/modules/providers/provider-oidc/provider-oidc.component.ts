@@ -87,6 +87,7 @@ export class ProviderOIDCComponent {
       scopesList: new UntypedFormControl(['openid', 'profile', 'email'], []),
       isIdTokenMapping: new UntypedFormControl(),
       usePkce: new UntypedFormControl(false),
+      icon: new UntypedFormControl(''),
     });
 
     this.route.data.pipe(take(1)).subscribe((data) => {
@@ -139,8 +140,20 @@ export class ProviderOIDCComponent {
       .then((resp) => {
         this.provider = resp.idp;
         this.loading = false;
+        // keep the stored options even if the optional section (cnsl-provider-options) is never opened
+        const storedOptions = this.provider?.config?.options;
+        if (storedOptions) {
+          this.options = new Options()
+            .setIsLinkingAllowed(storedOptions.isLinkingAllowed)
+            .setIsCreationAllowed(storedOptions.isCreationAllowed)
+            .setIsAutoCreation(storedOptions.isAutoCreation)
+            .setIsAutoUpdate(storedOptions.isAutoUpdate)
+            .setAutoLinking(storedOptions.autoLinking)
+            .setAssumeEmailVerified(storedOptions.assumeEmailVerified);
+        }
         if (this.provider?.config?.oidc) {
           this.form.patchValue(this.provider.config.oidc);
+          this.icon?.setValue(this.provider.config.oidc.icon ?? '');
           this.name?.setValue(this.provider.name);
         }
       })
@@ -168,6 +181,7 @@ export class ProviderOIDCComponent {
     req.setProviderOptions(this.options);
     req.setIsIdTokenMapping(this.isIdTokenMapping?.value);
     req.setUsePkce(this.usePkce?.value);
+    req.setIcon(this.icon?.value?.trim() ?? '');
 
     this.loading = true;
     this.service
@@ -197,6 +211,8 @@ export class ProviderOIDCComponent {
       req.setProviderOptions(this.options);
       req.setIsIdTokenMapping(this.isIdTokenMapping?.value);
       req.setUsePkce(this.usePkce?.value);
+      // always send the current value: an empty icon clears the stored one
+      req.setIcon(this.icon?.value?.trim() ?? '');
 
       this.loading = true;
       this.service
@@ -268,5 +284,9 @@ export class ProviderOIDCComponent {
 
   public get usePkce(): AbstractControl | null {
     return this.form.get('usePkce');
+  }
+
+  public get icon(): AbstractControl | null {
+    return this.form.get('icon');
   }
 }

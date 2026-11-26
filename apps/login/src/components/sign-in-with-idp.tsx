@@ -68,7 +68,7 @@ export function SignInWithIdp({
         {sessionId && <input type="hidden" name="sessionId" value={sessionId} />}
         {postErrorRedirectUrl && <input type="hidden" name="postErrorRedirectUrl" value={postErrorRedirectUrl} />}
         {loginHint && <input type="hidden" name="loginHint" value={loginHint} />}
-        <Component key={id} name={name} />
+        <Component key={id} name={name} icon={idp.icon} />
       </form>
     ) : null;
   };

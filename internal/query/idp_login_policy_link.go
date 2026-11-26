@@ -23,6 +23,10 @@ type IDPLoginPolicyLink struct {
 	IsAutoCreation    bool
 	IsAutoUpdate      bool
 	AutoLinking       domain.AutoLinkingOption
+	// AssumeEmailVerified treats a non-empty email of the external user as verified.
+	AssumeEmailVerified bool
+	// Icon is the normalized data URI of the login button icon or empty.
+	Icon string
 }
 
 type IDPLoginPolicyLinks struct {
@@ -137,6 +141,8 @@ func prepareIDPLoginPolicyLinksQuery(ctx context.Context, resourceOwner string) 
 			IDPTemplateIsAutoCreationCol.identifier(),
 			IDPTemplateIsAutoUpdateCol.identifier(),
 			IDPTemplateAutoLinkingCol.identifier(),
+			IDPTemplateAssumeEmailVerifiedCol.identifier(),
+			IDPTemplateIconCol.identifier(),
 			countColumn.identifier()).
 			From(idpLoginPolicyLinkTable.identifier()).
 			LeftJoin(join(IDPTemplateIDCol, IDPLoginPolicyLinkIDPIDCol)).
@@ -150,15 +156,17 @@ func prepareIDPLoginPolicyLinksQuery(ctx context.Context, resourceOwner string) 
 			var count uint64
 			for rows.Next() {
 				var (
-					idpName           = sql.NullString{}
-					idpType           = sql.NullInt16{}
-					idpOwnerType      = sql.NullInt16{}
-					link              = new(IDPLoginPolicyLink)
-					isCreationAllowed = sql.NullBool{}
-					isLinkingAllowed  = sql.NullBool{}
-					isAutoCreation    = sql.NullBool{}
-					isAutoUpdate      = sql.NullBool{}
-					autoLinking       = sql.NullInt16{}
+					idpName             = sql.NullString{}
+					idpType             = sql.NullInt16{}
+					idpOwnerType        = sql.NullInt16{}
+					link                = new(IDPLoginPolicyLink)
+					isCreationAllowed   = sql.NullBool{}
+					isLinkingAllowed    = sql.NullBool{}
+					isAutoCreation      = sql.NullBool{}
+					isAutoUpdate        = sql.NullBool{}
+					autoLinking         = sql.NullInt16{}
+					assumeEmailVerified = sql.NullBool{}
+					icon                = sql.NullString{}
 				)
 				err := rows.Scan(
 					&link.IDPID,
@@ -170,6 +178,8 @@ func prepareIDPLoginPolicyLinksQuery(ctx context.Context, resourceOwner string) 
 					&isAutoCreation,
 					&isAutoUpdate,
 					&autoLinking,
+					&assumeEmailVerified,
+					&icon,
 					&count,
 				)
 				if err != nil {
@@ -204,6 +214,8 @@ func prepareIDPLoginPolicyLinksQuery(ctx context.Context, resourceOwner string) 
 				} else {
 					link.AutoLinking = domain.AutoLinkingOptionUnspecified
 				}
+				link.AssumeEmailVerified = assumeEmailVerified.Bool
+				link.Icon = icon.String
 				links = append(links, link)
 			}
 

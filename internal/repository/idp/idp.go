@@ -12,14 +12,17 @@ type Options struct {
 	IsAutoCreation    bool                     `json:"isAutoCreation,omitempty"`
 	IsAutoUpdate      bool                     `json:"isAutoUpdate,omitempty"`
 	AutoLinkingOption domain.AutoLinkingOption `json:"autoLinkingOption,omitempty"`
+	// AssumeEmailVerified treats a non-empty email of the external user as verified.
+	AssumeEmailVerified bool `json:"assumeEmailVerified,omitempty"`
 }
 
 type OptionChanges struct {
-	IsCreationAllowed *bool                     `json:"isCreationAllowed,omitempty"`
-	IsLinkingAllowed  *bool                     `json:"isLinkingAllowed,omitempty"`
-	IsAutoCreation    *bool                     `json:"isAutoCreation,omitempty"`
-	IsAutoUpdate      *bool                     `json:"isAutoUpdate,omitempty"`
-	AutoLinkingOption *domain.AutoLinkingOption `json:"autoLinkingOption,omitempty"`
+	IsCreationAllowed   *bool                     `json:"isCreationAllowed,omitempty"`
+	IsLinkingAllowed    *bool                     `json:"isLinkingAllowed,omitempty"`
+	IsAutoCreation      *bool                     `json:"isAutoCreation,omitempty"`
+	IsAutoUpdate        *bool                     `json:"isAutoUpdate,omitempty"`
+	AutoLinkingOption   *domain.AutoLinkingOption `json:"autoLinkingOption,omitempty"`
+	AssumeEmailVerified *bool                     `json:"assumeEmailVerified,omitempty"`
 }
 
 func (o *Options) Changes(options Options) OptionChanges {
@@ -38,6 +41,9 @@ func (o *Options) Changes(options Options) OptionChanges {
 	}
 	if o.AutoLinkingOption != options.AutoLinkingOption {
 		opts.AutoLinkingOption = &options.AutoLinkingOption
+	}
+	if o.AssumeEmailVerified != options.AssumeEmailVerified {
+		opts.AssumeEmailVerified = &options.AssumeEmailVerified
 	}
 	return opts
 }
@@ -58,10 +64,13 @@ func (o *Options) ReduceChanges(changes OptionChanges) {
 	if changes.AutoLinkingOption != nil {
 		o.AutoLinkingOption = *changes.AutoLinkingOption
 	}
+	if changes.AssumeEmailVerified != nil {
+		o.AssumeEmailVerified = *changes.AssumeEmailVerified
+	}
 }
 
 func (o *OptionChanges) IsZero() bool {
-	return o.IsCreationAllowed == nil && o.IsLinkingAllowed == nil && o.IsAutoCreation == nil && o.IsAutoUpdate == nil && o.AutoLinkingOption == nil
+	return o.IsCreationAllowed == nil && o.IsLinkingAllowed == nil && o.IsAutoCreation == nil && o.IsAutoUpdate == nil && o.AutoLinkingOption == nil && o.AssumeEmailVerified == nil
 }
 
 type RemovedEvent struct {

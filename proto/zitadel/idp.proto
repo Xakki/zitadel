@@ -356,6 +356,34 @@ message OAuthConfig {
     ];
     // Defines if the Proof Key for Code Exchange (PKCE) is used for the authorization code flow.
     bool use_pkce = 7;
+    // Icon of the identity provider shown on the login button.
+    // Always a normalized data URI (data:image/(png|jpeg|gif|webp|svg+xml);base64,...) or empty.
+    string icon = 8 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "\"data:image/svg+xml;base64,PHN2Zy8+\"";
+        }
+    ];
+    // Custom mapping of the user info response to the Zitadel user fields.
+    OAuthFieldMapping field_mapping = 9;
+}
+
+// OAuthFieldMapping defines, per target field, an ordered list of JSON paths into the user info response.
+// Paths use dotted syntax with numeric array indexes (e.g. "emails.0"); the first non-empty value wins.
+// A path is first tried as a literal key, then split on dots.
+message OAuthFieldMapping {
+    repeated string email = 1 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    // Paths to the verification flag of the email. The flag must describe the same object as the email path
+    // (e.g. "user.email" and "user.email_verified"); mapping email_verified is therefore only allowed
+    // if exactly one email path is configured.
+    repeated string email_verified = 2 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string given_name = 3 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string family_name = 4 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string display_name = 5 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string nickname = 6 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string preferred_username = 7 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string phone = 8 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string avatar_url = 9 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
+    repeated string preferred_language = 10 [(validate.rules).repeated = {max_items: 5, items: {string: {min_len: 1, max_len: 200}}}];
 }
 
 message GenericOIDCConfig {
@@ -387,6 +415,13 @@ message GenericOIDCConfig {
     bool use_pkce = 5 [
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             example: "true";
+        }
+    ];
+    // Icon of the identity provider shown on the login button.
+    // Always a normalized data URI (data:image/(png|jpeg|gif|webp|svg+xml);base64,...) or empty.
+    string icon = 6 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "\"data:image/svg+xml;base64,PHN2Zy8+\"";
         }
     ];
 }
@@ -577,6 +612,11 @@ message Options {
     AutoLinkingOption auto_linking = 5 [
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             description: "Enable if users should get prompted to link an existing Zitadel user to an external account if the selected attribute matches.";
+        }
+    ];
+    bool assume_email_verified = 6 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            description: "Enable if a non-empty email returned by the identity provider should always be treated as verified.";
         }
     ];
 }

@@ -495,7 +495,7 @@ func (l *Login) handleExternalUserAuthenticated(
 	user idp.User,
 	callback func(w http.ResponseWriter, r *http.Request, authReq *domain.AuthRequest),
 ) {
-	externalUser := mapIDPUserToExternalUser(user, provider.ID)
+	externalUser := mapIDPUserToExternalUser(user, provider.ID, provider.AssumeEmailVerified)
 	// a ZITADEL provider may convey support-user project roles, which are carried through to user creation
 	if provider.Type == domain.IDPTypeZitadel {
 		externalUser.ProjectRoles = projectRolesFromIDPUser(user)
@@ -1287,7 +1287,10 @@ func (l *Login) oauthProvider(ctx context.Context, identityProvider *query.IDPTe
 		identityProvider.Name,
 		identityProvider.OAuthIDPTemplate.UserEndpoint,
 		func() idp.User {
-			return oauth.NewUserMapper(identityProvider.OAuthIDPTemplate.IDAttribute)
+			return oauth.NewUserMapper(
+				identityProvider.OAuthIDPTemplate.IDAttribute,
+				oauth.WithFieldMapping(identityProvider.OAuthIDPTemplate.FieldMapping.ToProvider()),
+			)
 		},
 		l.httpClient,
 		opts...,
@@ -1539,7 +1542,12 @@ func tokens(session idp.Session) *oidc.Tokens[*oidc.IDTokenClaims] {
 	return nil
 }
 
-func mapIDPUserToExternalUser(user idp.User, id string) *domain.ExternalUser {
+// mapIDPUserToExternalUser maps the user of the identity provider;
+// with assumeEmailVerified a non-empty email is always treated as verified.
+func mapIDPUserToExternalUser(user idp.User, id string, assumeEmailVerified bool) *domain.ExternalUser {
+	if assumeEmailVerified {
+		user = idp.AssumeEmailVerified(user)
+	}
 	return &domain.ExternalUser{
 		IDPConfigID:       id,
 		ExternalUserID:    user.GetID(),

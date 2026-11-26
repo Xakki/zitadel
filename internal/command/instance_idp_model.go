@@ -70,6 +70,8 @@ func (wm *InstanceOAuthIDPWriteModel) NewChangedEvent(
 	scopes []string,
 	usePKCE bool,
 	options idp.Options,
+	icon *string,
+	fieldMapping *idp.OAuthFieldMapping,
 ) (*instance.OAuthIDPChangedEvent, error) {
 
 	changes, err := wm.OAuthIDPWriteModel.NewChanges(
@@ -84,6 +86,8 @@ func (wm *InstanceOAuthIDPWriteModel) NewChangedEvent(
 		scopes,
 		usePKCE,
 		options,
+		icon,
+		fieldMapping,
 	)
 	if err != nil || len(changes) == 0 {
 		return nil, err
@@ -178,6 +182,7 @@ func (wm *InstanceOIDCIDPWriteModel) NewChangedEvent(
 	scopes []string,
 	idTokenMapping, usePKCE bool,
 	options idp.Options,
+	icon *string,
 ) (*instance.OIDCIDPChangedEvent, error) {
 
 	changes, err := wm.OIDCIDPWriteModel.NewChanges(
@@ -190,6 +195,7 @@ func (wm *InstanceOIDCIDPWriteModel) NewChangedEvent(
 		idTokenMapping,
 		usePKCE,
 		options,
+		icon,
 	)
 	if err != nil || len(changes) == 0 {
 		return nil, err

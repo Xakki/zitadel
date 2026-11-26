@@ -403,6 +403,9 @@ func Test_identityProvidersToPb(t *testing.T) {
 			IsAutoCreation:    true,
 			IsAutoUpdate:      true,
 			AutoLinking:       domain.AutoLinkingOptionUsername,
+
+			AssumeEmailVerified: true,
+			Icon:                "data:image/svg+xml;base64,PHN2Zy8+",
 		},
 		{
 			IDPID:             "2",
@@ -413,6 +416,9 @@ func Test_identityProvidersToPb(t *testing.T) {
 			IsAutoCreation:    true,
 			IsAutoUpdate:      true,
 			AutoLinking:       domain.AutoLinkingOptionEmail,
+
+			AssumeEmailVerified: true,
+			Icon:                "data:image/svg+xml;base64,PHN2Zy8+",
 		},
 	}
 	want := []*settings.IdentityProvider{
@@ -426,7 +432,10 @@ func Test_identityProvidersToPb(t *testing.T) {
 				IsAutoCreation:    true,
 				IsAutoUpdate:      true,
 				AutoLinking:       idp.AutoLinkingOption_AUTO_LINKING_OPTION_USERNAME,
+
+				AssumeEmailVerified: true,
 			},
+			Icon: "data:image/svg+xml;base64,PHN2Zy8+",
 		},
 		{
 			Id:   "2",
@@ -438,7 +447,10 @@ func Test_identityProvidersToPb(t *testing.T) {
 				IsAutoCreation:    true,
 				IsAutoUpdate:      true,
 				AutoLinking:       idp.AutoLinkingOption_AUTO_LINKING_OPTION_EMAIL,
+
+				AssumeEmailVerified: true,
 			},
+			Icon: "data:image/svg+xml;base64,PHN2Zy8+",
 		},
 	}
 	got := identityProvidersToPb(arg)

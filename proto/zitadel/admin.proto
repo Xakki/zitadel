@@ -6358,6 +6358,16 @@ message AddGenericOAuthProviderRequest {
     zitadel.idp.v1.Options provider_options = 9;
     // Enable the use of Proof Key for Code Exchange (PKCE) for the OAuth2 flow.
     bool use_pkce = 10;
+    // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
+    // Stored as a normalized data URI.
+    string icon = 11 [
+        (validate.rules).string = {max_len: 24576},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 24576;
+        }
+    ];
+    // Custom mapping of the user info response to the Zitadel user fields.
+    zitadel.idp.v1.OAuthFieldMapping field_mapping = 12;
 }
 
 message AddGenericOAuthProviderResponse {
@@ -6427,6 +6437,17 @@ message UpdateGenericOAuthProviderRequest {
     zitadel.idp.v1.Options provider_options = 10;
     // Enable the use of Proof Key for Code Exchange (PKCE) for the OAuth2 flow.
     bool use_pkce = 11;
+    // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
+    // Not set leaves the icon unchanged, an empty string removes it.
+    optional string icon = 12 [
+        (validate.rules).string = {max_len: 24576},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 24576;
+        }
+    ];
+    // Custom mapping of the user info response to the Zitadel user fields.
+    // Not set leaves the mapping unchanged, an empty mapping removes it.
+    optional zitadel.idp.v1.OAuthFieldMapping field_mapping = 13;
 }
 
 message UpdateGenericOAuthProviderResponse {
@@ -6472,6 +6493,14 @@ message AddGenericOIDCProviderRequest {
     bool is_id_token_mapping = 7;
     // Enable the use of Proof Key for Code Exchange (PKCE) for the OIDC flow.
     bool use_pkce = 8;
+    // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
+    // Stored as a normalized data URI.
+    string icon = 9 [
+        (validate.rules).string = {max_len: 24576},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 24576;
+        }
+    ];
 }
 
 message AddGenericOIDCProviderResponse {
@@ -6525,6 +6554,14 @@ message UpdateGenericOIDCProviderRequest {
     bool is_id_token_mapping = 8;
     // Enable the use of Proof Key for Code Exchange (PKCE) for the OIDC flow.
     bool use_pkce = 9;
+    // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
+    // Not set leaves the icon unchanged, an empty string removes it.
+    optional string icon = 10 [
+        (validate.rules).string = {max_len: 24576},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 24576;
+        }
+    ];
 }
 
 message UpdateGenericOIDCProviderResponse {

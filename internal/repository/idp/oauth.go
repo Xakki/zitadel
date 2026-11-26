@@ -1,8 +1,11 @@
 package idp
 
 import (
+	"slices"
+
 	"github.com/zitadel/zitadel/internal/crypto"
 	"github.com/zitadel/zitadel/internal/eventstore"
+	"github.com/zitadel/zitadel/internal/idp/providers/oauth"
 	"github.com/zitadel/zitadel/internal/zerrors"
 )
 
@@ -19,7 +22,64 @@ type OAuthIDPAddedEvent struct {
 	Scopes                []string            `json:"scopes,omitempty"`
 	IDAttribute           string              `json:"idAttribute,omitempty"`
 	UsePKCE               bool                `json:"usePKCE,omitempty"`
+	// Icon is the normalized data URI of the login button icon.
+	Icon string `json:"icon,omitempty"`
+	// FieldMapping is the optional custom mapping of the user info response.
+	FieldMapping *OAuthFieldMapping `json:"fieldMapping,omitempty"`
 	Options
+}
+
+// OAuthFieldMapping maps Zitadel user fields to ordered lists of JSON paths of the user info response.
+type OAuthFieldMapping struct {
+	Email             []string `json:"email,omitempty"`
+	EmailVerified     []string `json:"emailVerified,omitempty"`
+	GivenName         []string `json:"givenName,omitempty"`
+	FamilyName        []string `json:"familyName,omitempty"`
+	DisplayName       []string `json:"displayName,omitempty"`
+	Nickname          []string `json:"nickname,omitempty"`
+	PreferredUsername []string `json:"preferredUsername,omitempty"`
+	Phone             []string `json:"phone,omitempty"`
+	AvatarURL         []string `json:"avatarUrl,omitempty"`
+	PreferredLanguage []string `json:"preferredLanguage,omitempty"`
+}
+
+// IsEmpty reports whether no path is configured for any field.
+func (m *OAuthFieldMapping) IsEmpty() bool {
+	return m == nil || len(m.Email) == 0 && len(m.EmailVerified) == 0 && len(m.GivenName) == 0 &&
+		len(m.FamilyName) == 0 && len(m.DisplayName) == 0 && len(m.Nickname) == 0 &&
+		len(m.PreferredUsername) == 0 && len(m.Phone) == 0 && len(m.AvatarURL) == 0 &&
+		len(m.PreferredLanguage) == 0
+}
+
+// ToProvider converts the mapping for the OAuth provider; an empty mapping returns nil.
+func (m *OAuthFieldMapping) ToProvider() *oauth.FieldMapping {
+	if m.IsEmpty() {
+		return nil
+	}
+	return &oauth.FieldMapping{
+		Email:             m.Email,
+		EmailVerified:     m.EmailVerified,
+		GivenName:         m.GivenName,
+		FamilyName:        m.FamilyName,
+		DisplayName:       m.DisplayName,
+		Nickname:          m.Nickname,
+		PreferredUsername: m.PreferredUsername,
+		Phone:             m.Phone,
+		AvatarURL:         m.AvatarURL,
+		PreferredLanguage: m.PreferredLanguage,
+	}
+}
+
+// Equal reports whether both mappings configure the same paths; nil equals an empty mapping.
+func (m *OAuthFieldMapping) Equal(o *OAuthFieldMapping) bool {
+	if m.IsEmpty() || o.IsEmpty() {
+		return m.IsEmpty() == o.IsEmpty()
+	}
+	return slices.Equal(m.Email, o.Email) && slices.Equal(m.EmailVerified, o.EmailVerified) &&
+		slices.Equal(m.GivenName, o.GivenName) && slices.Equal(m.FamilyName, o.FamilyName) &&
+		slices.Equal(m.DisplayName, o.DisplayName) && slices.Equal(m.Nickname, o.Nickname) &&
+		slices.Equal(m.PreferredUsername, o.PreferredUsername) && slices.Equal(m.Phone, o.Phone) &&
+		slices.Equal(m.AvatarURL, o.AvatarURL) && slices.Equal(m.PreferredLanguage, o.PreferredLanguage)
 }
 
 func NewOAuthIDPAddedEvent(
@@ -86,6 +146,10 @@ type OAuthIDPChangedEvent struct {
 	Scopes                []string            `json:"scopes,omitempty"`
 	IDAttribute           *string             `json:"idAttribute,omitempty"`
 	UsePKCE               *bool               `json:"usePKCE,omitempty"`
+	// Icon nil means unchanged, an empty string removes the icon.
+	Icon *string `json:"icon,omitempty"`
+	// FieldMapping nil means unchanged, a non-nil value replaces the mapping (an empty one removes it).
+	FieldMapping *OAuthFieldMapping `json:"fieldMapping,omitempty"`
 	OptionChanges
 }
 
@@ -165,6 +229,21 @@ func ChangeOAuthIDAttribute(idAttribute string) func(*OAuthIDPChangedEvent) {
 func ChangeOAuthUsePKCE(usePKCE bool) func(*OAuthIDPChangedEvent) {
 	return func(e *OAuthIDPChangedEvent) {
 		e.UsePKCE = &usePKCE
+	}
+}
+
+func ChangeOAuthIcon(icon string) func(*OAuthIDPChangedEvent) {
+	return func(e *OAuthIDPChangedEvent) {
+		e.Icon = &icon
+	}
+}
+
+func ChangeOAuthFieldMapping(mapping *OAuthFieldMapping) func(*OAuthIDPChangedEvent) {
+	return func(e *OAuthIDPChangedEvent) {
+		if mapping == nil {
+			mapping = &OAuthFieldMapping{}
+		}
+		e.FieldMapping = mapping
 	}
 }
 

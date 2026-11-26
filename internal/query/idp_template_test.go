@@ -30,6 +30,8 @@ var (
 		` projections.idp_templates6.is_auto_creation,` +
 		` projections.idp_templates6.is_auto_update,` +
 		` projections.idp_templates6.auto_linking,` +
+		` projections.idp_templates6.assume_email_verified,` +
+		` projections.idp_templates6.icon,` +
 		// oauth
 		` projections.idp_templates6_oauth2.idp_id,` +
 		` projections.idp_templates6_oauth2.client_id,` +
@@ -40,6 +42,7 @@ var (
 		` projections.idp_templates6_oauth2.scopes,` +
 		` projections.idp_templates6_oauth2.id_attribute,` +
 		` projections.idp_templates6_oauth2.use_pkce,` +
+		` projections.idp_templates6_oauth2.field_mapping,` +
 		// oidc
 		` projections.idp_templates6_oidc.idp_id,` +
 		` projections.idp_templates6_oidc.issuer,` +
@@ -170,6 +173,8 @@ var (
 		"is_auto_creation",
 		"is_auto_update",
 		"auto_linking",
+		"assume_email_verified",
+		"icon",
 		// oauth config
 		"idp_id",
 		"client_id",
@@ -180,6 +185,7 @@ var (
 		"scopes",
 		"id_attribute",
 		"use_pkce",
+		"field_mapping",
 		// oidc config
 		"id_id",
 		"issuer",
@@ -296,6 +302,8 @@ var (
 		` projections.idp_templates6.is_auto_creation,` +
 		` projections.idp_templates6.is_auto_update,` +
 		` projections.idp_templates6.auto_linking,` +
+		` projections.idp_templates6.assume_email_verified,` +
+		` projections.idp_templates6.icon,` +
 		// oauth
 		` projections.idp_templates6_oauth2.idp_id,` +
 		` projections.idp_templates6_oauth2.client_id,` +
@@ -306,6 +314,7 @@ var (
 		` projections.idp_templates6_oauth2.scopes,` +
 		` projections.idp_templates6_oauth2.id_attribute,` +
 		` projections.idp_templates6_oauth2.use_pkce,` +
+		` projections.idp_templates6_oauth2.field_mapping,` +
 		// oidc
 		` projections.idp_templates6_oidc.idp_id,` +
 		` projections.idp_templates6_oidc.issuer,` +
@@ -437,6 +446,8 @@ var (
 		"is_auto_creation",
 		"is_auto_update",
 		"auto_linking",
+		"assume_email_verified",
+		"icon",
 		// oauth config
 		"idp_id",
 		"client_id",
@@ -447,6 +458,7 @@ var (
 		"scopes",
 		"id_attribute",
 		"use_pkce",
+		"field_mapping",
 		// oidc config
 		"id_id",
 		"issuer",
@@ -604,6 +616,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						"idp-id",
 						"client_id",
@@ -614,6 +628,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						database.TextArray[string]{"profile"},
 						"id-attribute",
 						true,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -768,6 +783,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -778,6 +795,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						"idp-id",
 						"issuer",
@@ -930,6 +948,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -940,6 +960,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -1091,6 +1112,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -1101,6 +1124,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -1250,6 +1274,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -1260,6 +1286,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -1409,6 +1436,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -1419,6 +1448,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -1569,6 +1599,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -1579,6 +1611,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -1728,6 +1761,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -1738,6 +1773,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -1893,6 +1929,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -1903,6 +1941,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -2073,6 +2112,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -2083,6 +2124,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -2234,6 +2276,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -2244,6 +2288,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -2400,6 +2445,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						true,
 						true,
 						domain.AutoLinkingOptionUsername,
+						false, // assume_email_verified
+						nil,   // icon
 						// oauth
 						nil,
 						nil,
@@ -2410,6 +2457,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil, // field_mapping
 						// oidc
 						nil,
 						nil,
@@ -2589,6 +2637,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -2599,6 +2649,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,
@@ -2778,6 +2829,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -2788,6 +2841,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,
@@ -2940,6 +2994,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -2950,6 +3006,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,
@@ -3067,6 +3124,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -3077,6 +3136,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,
@@ -3194,6 +3254,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -3204,6 +3266,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,
@@ -3321,6 +3384,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							"idp-id-oauth",
 							"client_id",
@@ -3331,6 +3396,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							database.TextArray[string]{"profile"},
 							"id-attribute",
 							true,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,
@@ -3448,6 +3514,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -3458,6 +3526,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							"idp-id-oidc",
 							"issuer",
@@ -3575,6 +3644,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -3585,6 +3656,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,
@@ -3702,6 +3774,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							false, // assume_email_verified
+							nil,   // icon
 							// oauth
 							nil,
 							nil,
@@ -3712,6 +3786,7 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil, // field_mapping
 							// oidc
 							nil,
 							nil,

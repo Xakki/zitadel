@@ -34,6 +34,8 @@ import { ProviderZitadelComponent } from './provider-zitadel/provider-zitadel.co
 import { CopyRowComponent } from '../../components/copy-row/copy-row.component';
 import { ProviderNextComponent } from './provider-next/provider-next.component';
 import { ProviderNextService } from './provider-next/provider-next.service';
+import { ProviderFieldMappingComponent } from './provider-field-mapping/provider-field-mapping.component';
+import { ProviderIconComponent } from './provider-icon/provider-icon.component';
 
 @NgModule({
   declarations: [
@@ -53,6 +55,8 @@ import { ProviderNextService } from './provider-next/provider-next.service';
     ProviderSamlSpComponent,
     ProviderZitadelComponent,
     ProviderNextComponent,
+    ProviderFieldMappingComponent,
+    ProviderIconComponent,
   ],
   imports: [
     ProvidersRoutingModule,

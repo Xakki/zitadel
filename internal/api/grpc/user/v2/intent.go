@@ -170,7 +170,7 @@ func (s *Server) RetrieveIdentityProviderIntent(ctx context.Context, req *connec
 	if err != nil {
 		return nil, err
 	}
-	provider, err := s.command.GetProvider(ctx, idpIntent.IdpInformation.IdpId, "", "")
+	provider, providerOptions, err := s.command.GetProviderWithOptions(ctx, idpIntent.IdpInformation.IdpId, "", "")
 	if err != nil && !errors.Is(err, oidc_pkg.ErrDiscoveryFailed) {
 		return nil, err
 	}
@@ -203,6 +203,9 @@ func (s *Server) RetrieveIdentityProviderIntent(ctx context.Context, req *connec
 	}
 	if err != nil {
 		return nil, err
+	}
+	if providerOptions.AssumeEmailVerified {
+		idpUser = idp.AssumeEmailVerified(idpUser)
 	}
 	if idpIntent.UserId == "" {
 		idpIntent.AddHumanUser = idpUserToAddHumanUser(idpUser, idpIntent.IdpInformation.IdpId) //nolint:staticcheck

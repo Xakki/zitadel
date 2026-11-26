@@ -1,0 +1,51 @@
+.field-mapping {
+  display: flex;
+  flex-direction: column;
+  max-width: 500px;
+
+  .field-mapping-row {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 0;
+
+    .field-mapping-row-header {
+      display: flex;
+      align-items: center;
+
+      .field-mapping-label {
+        font-size: 14px;
+        margin-right: 0.5rem;
+      }
+
+      .field-mapping-target {
+        font-size: 12px;
+      }
+
+      .fill-space {
+        flex: 1;
+      }
+    }
+
+    .field-mapping-empty,
+    .field-mapping-hint {
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .field-mapping-path {
+      display: flex;
+      align-items: center;
+
+      .field-mapping-index {
+        font-size: 12px;
+        width: 1.5rem;
+        flex-shrink: 0;
+      }
+
+      .field-mapping-input {
+        flex: 1;
+        margin: 0;
+      }
+    }
+  }
+}

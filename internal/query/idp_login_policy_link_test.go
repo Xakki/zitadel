@@ -25,6 +25,8 @@ var (
 		` projections.idp_templates6.is_auto_creation,` +
 		` projections.idp_templates6.is_auto_update,` +
 		` projections.idp_templates6.auto_linking,` +
+		` projections.idp_templates6.assume_email_verified,` +
+		` projections.idp_templates6.icon,` +
 		` COUNT(*) OVER ()` +
 		` FROM projections.idp_login_policy_links5` +
 		` LEFT JOIN projections.idp_templates6 ON projections.idp_login_policy_links5.idp_id = projections.idp_templates6.id AND projections.idp_login_policy_links5.instance_id = projections.idp_templates6.instance_id` +
@@ -41,6 +43,8 @@ var (
 		"is_auto_creation",
 		"is_auto_update",
 		"auto_linking",
+		"assume_email_verified",
+		"icon",
 		"count",
 	}
 )
@@ -76,6 +80,8 @@ func Test_IDPLoginPolicyLinkPrepares(t *testing.T) {
 							true,
 							true,
 							domain.AutoLinkingOptionUsername,
+							true,
+							"data:image/svg+xml;base64,PHN2Zy8+",
 						},
 					},
 				),
@@ -95,6 +101,9 @@ func Test_IDPLoginPolicyLinkPrepares(t *testing.T) {
 						IsAutoCreation:    true,
 						IsAutoUpdate:      true,
 						AutoLinking:       domain.AutoLinkingOptionUsername,
+
+						AssumeEmailVerified: true,
+						Icon:                "data:image/svg+xml;base64,PHN2Zy8+",
 					},
 				},
 			},
@@ -119,6 +128,8 @@ func Test_IDPLoginPolicyLinkPrepares(t *testing.T) {
 							false,
 							false,
 							0,
+							nil,
+							nil,
 						},
 					},
 				),

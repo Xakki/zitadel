@@ -218,6 +218,8 @@ func addGenericOAuthProviderToCommand(req *mgmt_pb.AddGenericOAuthProviderReques
 		IDAttribute:           req.IdAttribute,
 		IDPOptions:            idp_grpc.OptionsToCommand(req.ProviderOptions),
 		UsePKCE:               req.UsePkce,
+		Icon:                  &req.Icon,
+		FieldMapping:          idp_grpc.OAuthFieldMappingToCommand(req.FieldMapping),
 	}
 }
 
@@ -233,6 +235,8 @@ func updateGenericOAuthProviderToCommand(req *mgmt_pb.UpdateGenericOAuthProvider
 		IDAttribute:           req.IdAttribute,
 		IDPOptions:            idp_grpc.OptionsToCommand(req.ProviderOptions),
 		UsePKCE:               req.UsePkce,
+		Icon:                  req.Icon,
+		FieldMapping:          idp_grpc.OAuthFieldMappingToCommand(req.FieldMapping),
 	}
 }
 
@@ -246,6 +250,7 @@ func addGenericOIDCProviderToCommand(req *mgmt_pb.AddGenericOIDCProviderRequest)
 		IsIDTokenMapping: req.IsIdTokenMapping,
 		UsePKCE:          req.UsePkce,
 		IDPOptions:       idp_grpc.OptionsToCommand(req.ProviderOptions),
+		Icon:             &req.Icon,
 	}
 }
 
@@ -259,6 +264,7 @@ func updateGenericOIDCProviderToCommand(req *mgmt_pb.UpdateGenericOIDCProviderRe
 		IsIDTokenMapping: req.IsIdTokenMapping,
 		UsePKCE:          req.UsePkce,
 		IDPOptions:       idp_grpc.OptionsToCommand(req.ProviderOptions),
+		Icon:             req.Icon,
 	}
 }
 

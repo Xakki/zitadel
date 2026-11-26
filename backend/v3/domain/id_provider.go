@@ -84,6 +84,8 @@ type OIDC struct {
 	UserNameMapping       OIDCMappingField    `json:"usernameMapping,omitempty"`
 	IsIDTokenMapping      bool                `json:"idTokenMapping,omitempty"`
 	UsePKCE               bool                `json:"usePKCE,omitempty"`
+	// Icon is the normalized data URI of the login button icon.
+	Icon string `json:"icon,omitempty"`
 }
 
 type IDPOIDC struct {
@@ -114,6 +116,24 @@ type OAuth struct {
 	Scopes                []string            `json:"scopes,omitempty"`
 	IDAttribute           string              `json:"idAttribute,omitempty"`
 	UsePKCE               bool                `json:"usePKCE,omitempty"`
+	// Icon is the normalized data URI of the login button icon.
+	Icon string `json:"icon,omitempty"`
+	// FieldMapping is the optional custom mapping of the user info response.
+	FieldMapping *OAuthFieldMapping `json:"fieldMapping,omitempty"`
+}
+
+// OAuthFieldMapping maps user fields to ordered lists of JSON paths of the user info response.
+type OAuthFieldMapping struct {
+	Email             []string `json:"email,omitempty"`
+	EmailVerified     []string `json:"emailVerified,omitempty"`
+	GivenName         []string `json:"givenName,omitempty"`
+	FamilyName        []string `json:"familyName,omitempty"`
+	DisplayName       []string `json:"displayName,omitempty"`
+	Nickname          []string `json:"nickname,omitempty"`
+	PreferredUsername []string `json:"preferredUsername,omitempty"`
+	Phone             []string `json:"phone,omitempty"`
+	AvatarURL         []string `json:"avatarUrl,omitempty"`
+	PreferredLanguage []string `json:"preferredLanguage,omitempty"`
 }
 
 type IDPOAuth struct {

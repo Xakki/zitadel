@@ -42,6 +42,8 @@ func (p *relationalTablesProjection) reduceOAuthIDPAdded(event eventstore.Event)
 		Scopes:                idpEvent.Scopes,
 		IDAttribute:           idpEvent.IDAttribute,
 		UsePKCE:               idpEvent.UsePKCE,
+		Icon:                  idpEvent.Icon,
+		FieldMapping:          relationalOAuthFieldMapping(idpEvent.FieldMapping),
 	}
 
 	payloadJSON, err := json.Marshal(oauth)
@@ -156,5 +158,32 @@ func (p *relationalTablesProjection) reduceOAuthIDPChangedColumns(payload *domai
 		payloadChanged = true
 		payload.UsePKCE = *idpEvent.UsePKCE
 	}
+	if idpEvent.Icon != nil && *idpEvent.Icon != payload.Icon {
+		payloadChanged = true
+		payload.Icon = *idpEvent.Icon
+	}
+	if idpEvent.FieldMapping != nil {
+		payloadChanged = true
+		payload.FieldMapping = relationalOAuthFieldMapping(idpEvent.FieldMapping)
+	}
 	return payloadChanged
+}
+
+// relationalOAuthFieldMapping converts the event mapping, an empty mapping returns nil.
+func relationalOAuthFieldMapping(mapping *idp.OAuthFieldMapping) *domain.OAuthFieldMapping {
+	if mapping.IsEmpty() {
+		return nil
+	}
+	return &domain.OAuthFieldMapping{
+		Email:             mapping.Email,
+		EmailVerified:     mapping.EmailVerified,
+		GivenName:         mapping.GivenName,
+		FamilyName:        mapping.FamilyName,
+		DisplayName:       mapping.DisplayName,
+		Nickname:          mapping.Nickname,
+		PreferredUsername: mapping.PreferredUsername,
+		Phone:             mapping.Phone,
+		AvatarURL:         mapping.AvatarURL,
+		PreferredLanguage: mapping.PreferredLanguage,
+	}
 }

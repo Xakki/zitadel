@@ -17,6 +17,8 @@ type OIDCIDPAddedEvent struct {
 	Scopes           []string            `json:"scopes,omitempty"`
 	IsIDTokenMapping bool                `json:"idTokenMapping,omitempty"`
 	UsePKCE          bool                `json:"usePKCE,omitempty"`
+	// Icon is the normalized data URI of the login button icon.
+	Icon string `json:"icon,omitempty"`
 	Options
 }
 
@@ -77,6 +79,8 @@ type OIDCIDPChangedEvent struct {
 	Scopes           []string            `json:"scopes,omitempty"`
 	IsIDTokenMapping *bool               `json:"idTokenMapping,omitempty"`
 	UsePKCE          *bool               `json:"usePKCE,omitempty"`
+	// Icon nil means unchanged, an empty string removes the icon.
+	Icon *string `json:"icon,omitempty"`
 	OptionChanges
 }
 
@@ -127,6 +131,12 @@ func ChangeOIDCClientSecret(clientSecret *crypto.CryptoValue) func(*OIDCIDPChang
 func ChangeOIDCOptions(options OptionChanges) func(*OIDCIDPChangedEvent) {
 	return func(e *OIDCIDPChangedEvent) {
 		e.OptionChanges = options
+	}
+}
+
+func ChangeOIDCIcon(icon string) func(*OIDCIDPChangedEvent) {
+	return func(e *OIDCIDPChangedEvent) {
+		e.Icon = &icon
 	}
 }
 

@@ -16,8 +16,11 @@ import (
 
 var (
 	idpTemplateInsertStmt = `INSERT INTO projections.idp_templates6` +
-		` (id, creation_date, change_date, sequence, resource_owner, instance_id, state, name, owner_type, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking)` +
-		` VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`
+		` (id, creation_date, change_date, sequence, resource_owner, instance_id, state, name, owner_type, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, assume_email_verified)` +
+		` VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`
+	idpTemplateInsertWithIconStmt = `INSERT INTO projections.idp_templates6` +
+		` (id, creation_date, change_date, sequence, resource_owner, instance_id, state, name, owner_type, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, assume_email_verified, icon)` +
+		` VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`
 	idpTemplateUpdateMinimalStmt = `UPDATE projections.idp_templates6 SET (is_creation_allowed, change_date, sequence) = ($1, $2, $3) WHERE (id = $4) AND (instance_id = $5)`
 	idpTemplateUpdateStmt        = `UPDATE projections.idp_templates6 SET (name, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, change_date, sequence)` +
 		` = ($1, $2, $3, $4, $5, $6, $7, $8) WHERE (id = $9) AND (instance_id = $10)`
@@ -208,7 +211,7 @@ func TestIDPTemplateProjection_reducesOAuth(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: idpTemplateInsertStmt,
+							expectedStmt: idpTemplateInsertWithIconStmt,
 							expectedArgs: []interface{}{
 								"idp-id",
 								anyArg{},
@@ -225,10 +228,12 @@ func TestIDPTemplateProjection_reducesOAuth(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
+								nil,
 							},
 						},
 						{
-							expectedStmt: "INSERT INTO projections.idp_templates6_oauth2 (idp_id, instance_id, client_id, client_secret, authorization_endpoint, token_endpoint, user_endpoint, scopes, id_attribute, use_pkce) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+							expectedStmt: "INSERT INTO projections.idp_templates6_oauth2 (idp_id, instance_id, client_id, client_secret, authorization_endpoint, token_endpoint, user_endpoint, scopes, id_attribute, use_pkce, field_mapping) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
 							expectedArgs: []interface{}{
 								"idp-id",
 								"instance-id",
@@ -240,6 +245,7 @@ func TestIDPTemplateProjection_reducesOAuth(t *testing.T) {
 								database.TextArray[string]{"profile"},
 								"id-attribute",
 								false,
+								nil,
 							},
 						},
 					},
@@ -283,7 +289,7 @@ func TestIDPTemplateProjection_reducesOAuth(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: idpTemplateInsertStmt,
+							expectedStmt: idpTemplateInsertWithIconStmt,
 							expectedArgs: []interface{}{
 								"idp-id",
 								anyArg{},
@@ -300,10 +306,12 @@ func TestIDPTemplateProjection_reducesOAuth(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
+								nil,
 							},
 						},
 						{
-							expectedStmt: "INSERT INTO projections.idp_templates6_oauth2 (idp_id, instance_id, client_id, client_secret, authorization_endpoint, token_endpoint, user_endpoint, scopes, id_attribute, use_pkce) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+							expectedStmt: "INSERT INTO projections.idp_templates6_oauth2 (idp_id, instance_id, client_id, client_secret, authorization_endpoint, token_endpoint, user_endpoint, scopes, id_attribute, use_pkce, field_mapping) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
 							expectedArgs: []interface{}{
 								"idp-id",
 								"instance-id",
@@ -315,6 +323,7 @@ func TestIDPTemplateProjection_reducesOAuth(t *testing.T) {
 								database.TextArray[string]{"profile"},
 								"id-attribute",
 								true,
+								nil,
 							},
 						},
 					},
@@ -502,6 +511,7 @@ func TestIDPTemplateProjection_reducesAzureAD(t *testing.T) {
 								false,
 								false,
 								domain.AutoLinkingOptionUnspecified,
+								false,
 							},
 						},
 						{
@@ -571,6 +581,7 @@ func TestIDPTemplateProjection_reducesAzureAD(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -640,6 +651,7 @@ func TestIDPTemplateProjection_reducesAzureAD(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -839,6 +851,7 @@ func TestIDPTemplateProjection_reducesGitHub(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -904,6 +917,7 @@ func TestIDPTemplateProjection_reducesGitHub(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1100,6 +1114,7 @@ func TestIDPTemplateProjection_reducesGitHubEnterprise(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1171,6 +1186,7 @@ func TestIDPTemplateProjection_reducesGitHubEnterprise(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1372,6 +1388,7 @@ func TestIDPTemplateProjection_reducesGitLab(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1436,6 +1453,7 @@ func TestIDPTemplateProjection_reducesGitLab(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1630,6 +1648,7 @@ func TestIDPTemplateProjection_reducesGitLabSelfHosted(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1697,6 +1716,7 @@ func TestIDPTemplateProjection_reducesGitLabSelfHosted(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1892,6 +1912,7 @@ func TestIDPTemplateProjection_reducesGoogle(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -1956,6 +1977,7 @@ func TestIDPTemplateProjection_reducesGoogle(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -2169,6 +2191,7 @@ func TestIDPTemplateProjection_reducesLDAP(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -2274,6 +2297,7 @@ func TestIDPTemplateProjection_reducesLDAP(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -2554,6 +2578,7 @@ func TestIDPTemplateProjection_reducesApple(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -2621,6 +2646,7 @@ func TestIDPTemplateProjection_reducesApple(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -2823,6 +2849,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -2899,6 +2926,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -3156,7 +3184,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: idpTemplateInsertStmt,
+							expectedStmt: idpTemplateInsertWithIconStmt,
 							expectedArgs: []interface{}{
 								"idp-id",
 								anyArg{},
@@ -3173,6 +3201,8 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
+								nil,
 							},
 						},
 						{
@@ -3226,7 +3256,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: idpTemplateInsertStmt,
+							expectedStmt: idpTemplateInsertWithIconStmt,
 							expectedArgs: []interface{}{
 								"idp-id",
 								anyArg{},
@@ -3243,6 +3273,8 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
+								nil,
 							},
 						},
 						{
@@ -3403,7 +3435,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking) = ($1, $2, $3, $4, $5, $6, $7, $8, $9) WHERE (id = $10) AND (instance_id = $11)",
+							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, assume_email_verified) = ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) WHERE (id = $11) AND (instance_id = $12)",
 							expectedArgs: []interface{}{
 								anyArg{},
 								uint64(15),
@@ -3414,6 +3446,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 								"idp-id",
 								"instance-id",
 							},
@@ -3474,7 +3507,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking) = ($1, $2, $3, $4, $5, $6, $7, $8, $9) WHERE (id = $10) AND (instance_id = $11)",
+							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, assume_email_verified) = ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) WHERE (id = $11) AND (instance_id = $12)",
 							expectedArgs: []interface{}{
 								anyArg{},
 								uint64(15),
@@ -3485,6 +3518,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 								"idp-id",
 								"instance-id",
 							},
@@ -3543,7 +3577,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking) = ($1, $2, $3, $4, $5, $6, $7, $8, $9) WHERE (id = $10) AND (instance_id = $11)",
+							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, assume_email_verified) = ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) WHERE (id = $11) AND (instance_id = $12)",
 							expectedArgs: []interface{}{
 								anyArg{},
 								uint64(15),
@@ -3554,6 +3588,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 								"idp-id",
 								"instance-id",
 							},
@@ -3610,7 +3645,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 				executer: &testExecuter{
 					executions: []execution{
 						{
-							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking) = ($1, $2, $3, $4, $5, $6, $7, $8, $9) WHERE (id = $10) AND (instance_id = $11)",
+							expectedStmt: "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, assume_email_verified) = ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) WHERE (id = $11) AND (instance_id = $12)",
 							expectedArgs: []interface{}{
 								anyArg{},
 								uint64(15),
@@ -3621,6 +3656,7 @@ func TestIDPTemplateProjection_reducesOIDC(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 								"idp-id",
 								"instance-id",
 							},
@@ -3712,6 +3748,7 @@ func TestIDPTemplateProjection_reducesOldConfig(t *testing.T) {
 								true,
 								false,
 								domain.AutoLinkingOptionUnspecified,
+								false,
 							},
 						},
 					},
@@ -3758,6 +3795,7 @@ func TestIDPTemplateProjection_reducesOldConfig(t *testing.T) {
 								true,
 								false,
 								domain.AutoLinkingOptionUnspecified,
+								false,
 							},
 						},
 					},
@@ -4309,6 +4347,7 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -4373,6 +4412,7 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -4572,6 +4612,7 @@ func TestIDPTemplateProjection_reducesZitadel(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -4647,6 +4688,7 @@ func TestIDPTemplateProjection_reducesZitadel(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -4715,6 +4757,7 @@ func TestIDPTemplateProjection_reducesZitadel(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{
@@ -4790,6 +4833,7 @@ func TestIDPTemplateProjection_reducesZitadel(t *testing.T) {
 								true,
 								true,
 								domain.AutoLinkingOptionUsername,
+								false,
 							},
 						},
 						{

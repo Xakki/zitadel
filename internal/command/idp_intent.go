@@ -22,6 +22,7 @@ import (
 	"github.com/zitadel/zitadel/internal/idp/providers/oauth"
 	openid "github.com/zitadel/zitadel/internal/idp/providers/oidc"
 	"github.com/zitadel/zitadel/internal/idp/providers/saml"
+	repo_idp "github.com/zitadel/zitadel/internal/repository/idp"
 	"github.com/zitadel/zitadel/internal/repository/idpintent"
 	"github.com/zitadel/zitadel/internal/zerrors"
 )
@@ -89,10 +90,25 @@ func (c *Commands) CreateIntent(ctx context.Context, intentID, idpID, successURL
 }
 
 func (c *Commands) GetProvider(ctx context.Context, idpID string, idpCallback string, samlRootURL string) (idp.Provider, error) {
+	provider, _, err := c.GetProviderWithOptions(ctx, idpID, idpCallback, samlRootURL)
+	return provider, err
+}
+
+// GetProviderWithOptions returns the provider like [Commands.GetProvider] together with its shared options.
+// The provider might be returned together with an error (e.g. a failed OIDC discovery).
+func (c *Commands) GetProviderWithOptions(ctx context.Context, idpID string, idpCallback string, samlRootURL string) (idp.Provider, repo_idp.Options, error) {
 	writeModel, err := IDPProviderWriteModel(ctx, c.eventstore.Filter, idpID)
 	if err != nil {
-		return nil, err
+		return nil, repo_idp.Options{}, err
 	}
+	provider, err := c.providerFromWriteModel(writeModel, idpCallback, samlRootURL)
+	if provider == nil {
+		return nil, repo_idp.Options{}, err
+	}
+	return provider, writeModel.GetProviderOptions(), err
+}
+
+func (c *Commands) providerFromWriteModel(writeModel *AllIDPWriteModel, idpCallback string, samlRootURL string) (idp.Provider, error) {
 	if writeModel.IDPType != domain.IDPTypeSAML {
 		return writeModel.ToProvider(idpCallback, c.idpConfigEncryption, c.httpClient)
 	}

@@ -94,6 +94,7 @@
         </div>
         @if (showOptional) {
           <div>
+            <cnsl-provider-icon class="provider-icon-option" formControlName="icon"></cnsl-provider-icon>
             <div class="idp-scopes">
               <div class="flex-line">
                 <cnsl-form-field class="formfield">
@@ -127,6 +128,32 @@
                   <mat-checkbox formControlName="usePkce">{{ 'IDP.USEPKCE' | translate }}</mat-checkbox>
                 </div>
               </cnsl-info-section>
+            </div>
+            <div class="specific-oauth-option field-mapping-option">
+              <h2>{{ 'IDP.FIELDMAPPING.TITLE' | translate }}</h2>
+              <p class="checkbox-desc cnsl-secondary-text">{{ 'IDP.FIELDMAPPING.DESCRIPTION' | translate }}</p>
+              <cnsl-form-field class="formfield">
+                <cnsl-label>{{ 'IDP.FIELDMAPPING.PRESET' | translate }}</cnsl-label>
+                <mat-select
+                  [value]="selectedPreset"
+                  [disabled]="form.disabled"
+                  (selectionChange)="applyPreset($event.value)"
+                >
+                  <mat-option [value]="null">{{ 'IDP.FIELDMAPPING.PRESETNONE' | translate }}</mat-option>
+                  @for (preset of presets; track preset.key) {
+                    <mat-option [value]="preset">{{ preset.name }}</mat-option>
+                  }
+                </mat-select>
+              </cnsl-form-field>
+              @if (selectedPreset) {
+                <p class="checkbox-desc cnsl-secondary-text">
+                  {{
+                    'IDP.FIELDMAPPING.PRESETAPPLIED'
+                      | translate: { name: selectedPreset.name, idAttribute: selectedPreset.idAttribute }
+                  }}
+                </p>
+              }
+              <cnsl-provider-field-mapping formControlName="fieldMapping"></cnsl-provider-field-mapping>
             </div>
             <cnsl-provider-options
               [initialOptions]="provider?.config?.options"

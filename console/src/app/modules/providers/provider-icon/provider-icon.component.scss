@@ -1,0 +1,44 @@
+.provider-icon {
+  display: flex;
+  flex-direction: column;
+  max-width: 500px;
+
+  .provider-icon-field {
+    display: block;
+  }
+
+  .provider-icon-textarea {
+    font-family: monospace;
+    font-size: 12px;
+    min-height: 80px;
+    resize: vertical;
+    word-break: break-all;
+  }
+
+  .provider-icon-desc {
+    font-size: 12px;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .provider-icon-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    .provider-icon-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(135, 149, 161, 0.4);
+      margin-left: auto;
+
+      img {
+        max-width: 36px;
+        max-height: 36px;
+      }
+    }
+  }
+}

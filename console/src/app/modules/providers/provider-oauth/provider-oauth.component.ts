@@ -25,6 +25,13 @@ import { requiredValidator } from '../../form-field/validators/validators';
 
 import { PolicyComponentServiceType } from '../../policies/policy-component-types.enum';
 import { ProviderNextService } from '../provider-next/provider-next.service';
+import {
+  cloneFieldMapping,
+  emptyFieldMapping,
+  fieldMappingFromProto,
+  fieldMappingToProto,
+} from '../provider-field-mapping/field-mapping';
+import { OAUTH_PROVIDER_PRESETS, OAuthProviderPreset } from './presets';
 
 @Component({
   selector: 'cnsl-provider-oauth',
@@ -52,6 +59,9 @@ export class ProviderOAuthComponent {
   public loading: boolean = false;
 
   public provider?: Provider.AsObject;
+
+  public readonly presets: OAuthProviderPreset[] = OAUTH_PROVIDER_PRESETS;
+  public selectedPreset: OAuthProviderPreset | null = null;
 
   public justCreated$: BehaviorSubject<string> = new BehaviorSubject<string>('');
   public justActivated$ = new BehaviorSubject<boolean>(false);
@@ -91,6 +101,8 @@ export class ProviderOAuthComponent {
       idAttribute: new UntypedFormControl('', [requiredValidator]),
       scopesList: new UntypedFormControl(['openid', 'profile', 'email'], []),
       usePkce: new UntypedFormControl(false),
+      icon: new UntypedFormControl(''),
+      fieldMapping: new UntypedFormControl(emptyFieldMapping()),
     });
 
     this.authService
@@ -160,8 +172,22 @@ export class ProviderOAuthComponent {
       .then((resp) => {
         this.provider = resp.idp;
         this.loading = false;
+        // keep the stored options even if the optional section (cnsl-provider-options) is never opened
+        const storedOptions = this.provider?.config?.options;
+        if (storedOptions) {
+          this.options = new Options()
+            .setIsLinkingAllowed(storedOptions.isLinkingAllowed)
+            .setIsCreationAllowed(storedOptions.isCreationAllowed)
+            .setIsAutoCreation(storedOptions.isAutoCreation)
+            .setIsAutoUpdate(storedOptions.isAutoUpdate)
+            .setAutoLinking(storedOptions.autoLinking)
+            .setAssumeEmailVerified(storedOptions.assumeEmailVerified);
+        }
         if (this.provider?.config?.oauth) {
-          this.form.patchValue(this.provider.config.oauth);
+          const { fieldMapping, ...oauth } = this.provider.config.oauth;
+          this.form.patchValue(oauth);
+          this.icon?.setValue(oauth.icon ?? '');
+          this.fieldMapping?.setValue(fieldMappingFromProto(fieldMapping));
           this.name?.setValue(this.provider.name);
         }
       })
@@ -191,6 +217,8 @@ export class ProviderOAuthComponent {
     req.setScopesList(this.scopesList?.value);
     req.setProviderOptions(this.options);
     req.setUsePkce(this.usePkce?.value);
+    req.setIcon(this.icon?.value?.trim() ?? '');
+    req.setFieldMapping(fieldMappingToProto(this.fieldMapping?.value));
 
     this.loading = true;
     this.service
@@ -222,6 +250,9 @@ export class ProviderOAuthComponent {
       req.setScopesList(this.scopesList?.value);
       req.setProviderOptions(this.options);
       req.setUsePkce(this.usePkce?.value);
+      // always send the current values: an empty icon or mapping clears the stored one
+      req.setIcon(this.icon?.value?.trim() ?? '');
+      req.setFieldMapping(fieldMappingToProto(this.fieldMapping?.value));
 
       this.loading = true;
       this.service
@@ -241,6 +272,17 @@ export class ProviderOAuthComponent {
 
   public close(): void {
     this._location.back();
+  }
+
+  // Fills the ID attribute and the field mapping from a client-side preset; nothing is saved here.
+  public applyPreset(preset: OAuthProviderPreset | null): void {
+    this.selectedPreset = preset;
+    if (!preset) {
+      return;
+    }
+    this.idAttribute?.setValue(preset.idAttribute);
+    this.fieldMapping?.setValue(cloneFieldMapping(preset.fieldMapping));
+    this.form.markAsDirty();
   }
 
   public addScope(event: MatChipInputEvent): void {
@@ -305,5 +347,13 @@ export class ProviderOAuthComponent {
 
   public get usePkce(): AbstractControl | null {
     return this.form.get('usePkce');
+  }
+
+  public get icon(): AbstractControl | null {
+    return this.form.get('icon');
+  }
+
+  public get fieldMapping(): AbstractControl | null {
+    return this.form.get('fieldMapping');
   }
 }

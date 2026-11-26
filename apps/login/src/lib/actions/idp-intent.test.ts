@@ -881,6 +881,22 @@ describe("processIDPCallback", () => {
   });
 
   describe("CASE 3: Auto-linking by email", () => {
+    const humanWithEmail = (userId: string, isVerified: boolean) => ({
+      userId,
+      details: {
+        resourceOwner: "org123",
+      },
+      type: {
+        case: "human",
+        value: {
+          email: {
+            email: "test@example.com",
+            isVerified,
+          },
+        },
+      },
+    });
+
     beforeEach(() => {
       mockRetrieveIDPIntent.mockResolvedValue({
         ...defaultIntent,
@@ -899,14 +915,8 @@ describe("processIDPCallback", () => {
     });
 
     test("should auto-link user by email and create session", async () => {
-      const foundUser = {
-        userId: "found123",
-        details: {
-          resourceOwner: "org123",
-        },
-      };
       mockListUsers.mockResolvedValue({
-        result: [foundUser],
+        result: [humanWithEmail("found123", true)],
       });
 
       const result = await processIDPCallback(defaultParams);
@@ -937,6 +947,61 @@ describe("processIDPCallback", () => {
       expect(result.redirect).toBe("https://app.example.com/success");
     });
 
+    test("should not auto-link when the existing user's email is not verified", async () => {
+      mockListUsers.mockResolvedValue({
+        result: [humanWithEmail("found123", false)],
+      });
+
+      const result = await processIDPCallback(defaultParams);
+
+      expect(mockListUsers).toHaveBeenCalled();
+      expect(mockAddIDPLink).not.toHaveBeenCalled();
+      expect(mockCreateNewSessionFromIdpIntent).not.toHaveBeenCalled();
+      expect(result.redirect).toContain("/idp/google/account-not-found");
+    });
+
+    test("should not auto-link a matched user without human email information", async () => {
+      mockListUsers.mockResolvedValue({
+        result: [{ userId: "found123", details: { resourceOwner: "org123" } }],
+      });
+
+      const result = await processIDPCallback(defaultParams);
+
+      expect(mockAddIDPLink).not.toHaveBeenCalled();
+      expect(result.redirect).toContain("/idp/google/account-not-found");
+    });
+
+    test("should not auto-link when several verified users match the email", async () => {
+      mockListUsers.mockResolvedValue({
+        result: [humanWithEmail("found123", true), humanWithEmail("found456", true)],
+      });
+
+      const result = await processIDPCallback(defaultParams);
+
+      expect(mockAddIDPLink).not.toHaveBeenCalled();
+      expect(mockCreateNewSessionFromIdpIntent).not.toHaveBeenCalled();
+      expect(result.redirect).toContain("/idp/google/account-not-found");
+    });
+
+    test("should not look up users when the external email is not verified", async () => {
+      mockRetrieveIDPIntent.mockResolvedValue({
+        ...defaultIntent,
+        userId: undefined,
+        addHumanUser: {
+          ...defaultIntent.addHumanUser,
+          email: {
+            email: "test@example.com",
+            verification: { case: "isVerified", value: false },
+          },
+        },
+      });
+
+      await processIDPCallback(defaultParams);
+
+      expect(mockListUsers).not.toHaveBeenCalled();
+      expect(mockAddIDPLink).not.toHaveBeenCalled();
+    });
+
     test("should continue to next case when no user found by email", async () => {
       mockListUsers.mockResolvedValue({
         result: [],
@@ -950,7 +1015,7 @@ describe("processIDPCallback", () => {
 
     test("should return error redirect when auto-linking fails", async () => {
       mockListUsers.mockResolvedValue({
-        result: [{ userId: "found123" }],
+        result: [humanWithEmail("found123", true)],
       });
       mockAddIDPLink.mockRejectedValue(new Error("Linking failed"));
 
@@ -1456,6 +1521,10 @@ describe("processIDPCallback", () => {
             userId: "found123",
             details: {
               resourceOwner: "org123",
+            },
+            type: {
+              case: "human",
+              value: { email: { email: "test@example.com", isVerified: true } },
             },
           },
         ],

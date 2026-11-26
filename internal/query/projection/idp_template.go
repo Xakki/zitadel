@@ -46,22 +46,24 @@ const (
 	IDPTemplateSAMLSuffix             = "saml"
 	IDPTemplateZitadelSuffix          = "zitadel"
 
-	IDPTemplateIDCol                = "id"
-	IDPTemplateCreationDateCol      = "creation_date"
-	IDPTemplateChangeDateCol        = "change_date"
-	IDPTemplateSequenceCol          = "sequence"
-	IDPTemplateResourceOwnerCol     = "resource_owner"
-	IDPTemplateInstanceIDCol        = "instance_id"
-	IDPTemplateStateCol             = "state"
-	IDPTemplateNameCol              = "name"
-	IDPTemplateOwnerTypeCol         = "owner_type"
-	IDPTemplateTypeCol              = "type"
-	IDPTemplateOwnerRemovedCol      = "owner_removed"
-	IDPTemplateIsCreationAllowedCol = "is_creation_allowed"
-	IDPTemplateIsLinkingAllowedCol  = "is_linking_allowed"
-	IDPTemplateIsAutoCreationCol    = "is_auto_creation"
-	IDPTemplateIsAutoUpdateCol      = "is_auto_update"
-	IDPTemplateAutoLinkingCol       = "auto_linking"
+	IDPTemplateIDCol                  = "id"
+	IDPTemplateCreationDateCol        = "creation_date"
+	IDPTemplateChangeDateCol          = "change_date"
+	IDPTemplateSequenceCol            = "sequence"
+	IDPTemplateResourceOwnerCol       = "resource_owner"
+	IDPTemplateInstanceIDCol          = "instance_id"
+	IDPTemplateStateCol               = "state"
+	IDPTemplateNameCol                = "name"
+	IDPTemplateOwnerTypeCol           = "owner_type"
+	IDPTemplateTypeCol                = "type"
+	IDPTemplateOwnerRemovedCol        = "owner_removed"
+	IDPTemplateIsCreationAllowedCol   = "is_creation_allowed"
+	IDPTemplateIsLinkingAllowedCol    = "is_linking_allowed"
+	IDPTemplateIsAutoCreationCol      = "is_auto_creation"
+	IDPTemplateIsAutoUpdateCol        = "is_auto_update"
+	IDPTemplateAutoLinkingCol         = "auto_linking"
+	IDPTemplateAssumeEmailVerifiedCol = "assume_email_verified"
+	IDPTemplateIconCol                = "icon"
 
 	OAuthIDCol                    = "idp_id"
 	OAuthInstanceIDCol            = "instance_id"
@@ -73,6 +75,7 @@ const (
 	OAuthScopesCol                = "scopes"
 	OAuthIDAttributeCol           = "id_attribute"
 	OAuthUsePKCECol               = "use_pkce"
+	OAuthFieldMappingCol          = "field_mapping"
 
 	OIDCIDCol             = "idp_id"
 	OIDCInstanceIDCol     = "instance_id"
@@ -217,6 +220,8 @@ func (*idpTemplateProjection) Init() *old_handler.Check {
 			handler.NewColumn(IDPTemplateIsAutoCreationCol, handler.ColumnTypeBool, handler.Default(false)),
 			handler.NewColumn(IDPTemplateIsAutoUpdateCol, handler.ColumnTypeBool, handler.Default(false)),
 			handler.NewColumn(IDPTemplateAutoLinkingCol, handler.ColumnTypeEnum, handler.Default(0)),
+			handler.NewColumn(IDPTemplateAssumeEmailVerifiedCol, handler.ColumnTypeBool, handler.Default(false)),
+			handler.NewColumn(IDPTemplateIconCol, handler.ColumnTypeText, handler.Nullable()),
 		},
 			handler.NewPrimaryKey(IDPTemplateInstanceIDCol, IDPTemplateIDCol),
 			handler.WithIndex(handler.NewIndex("resource_owner", []string{IDPTemplateResourceOwnerCol})),
@@ -233,6 +238,7 @@ func (*idpTemplateProjection) Init() *old_handler.Check {
 			handler.NewColumn(OAuthScopesCol, handler.ColumnTypeTextArray, handler.Nullable()),
 			handler.NewColumn(OAuthIDAttributeCol, handler.ColumnTypeText),
 			handler.NewColumn(OAuthUsePKCECol, handler.ColumnTypeBool, handler.Default(false)),
+			handler.NewColumn(OAuthFieldMappingCol, handler.ColumnTypeJSONB, handler.Nullable()),
 		},
 			handler.NewPrimaryKey(OAuthInstanceIDCol, OAuthIDCol),
 			IDPTemplateOAuthSuffix,
@@ -758,6 +764,8 @@ func (p *idpTemplateProjection) reduceOAuthIDPAdded(event eventstore.Event) (*ha
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
+				handler.NewCol(IDPTemplateIconCol, idpIcon(idpEvent.Icon)),
 			},
 		),
 		handler.AddCreateStatement(
@@ -772,6 +780,7 @@ func (p *idpTemplateProjection) reduceOAuthIDPAdded(event eventstore.Event) (*ha
 				handler.NewCol(OAuthScopesCol, database.TextArray[string](idpEvent.Scopes)),
 				handler.NewCol(OAuthIDAttributeCol, idpEvent.IDAttribute),
 				handler.NewCol(OAuthUsePKCECol, idpEvent.UsePKCE),
+				oauthFieldMappingCol(idpEvent.FieldMapping),
 			},
 			handler.WithTableSuffix(IDPTemplateOAuthSuffix),
 		),
@@ -792,7 +801,7 @@ func (p *idpTemplateProjection) reduceOAuthIDPChanged(event eventstore.Event) (*
 	ops := make([]func(eventstore.Event) handler.Exec, 0, 2)
 	ops = append(ops,
 		handler.AddUpdateStatement(
-			reduceIDPChangedTemplateColumns(idpEvent.Name, idpEvent.CreationDate(), idpEvent.Sequence(), idpEvent.OptionChanges),
+			reduceIDPChangedIconColumn(reduceIDPChangedTemplateColumns(idpEvent.Name, idpEvent.CreationDate(), idpEvent.Sequence(), idpEvent.OptionChanges), idpEvent.Icon),
 			[]handler.Condition{
 				handler.NewCond(IDPTemplateIDCol, idpEvent.ID),
 				handler.NewCond(IDPTemplateInstanceIDCol, idpEvent.Aggregate().InstanceID),
@@ -852,6 +861,8 @@ func (p *idpTemplateProjection) reduceOIDCIDPAdded(event eventstore.Event) (*han
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
+				handler.NewCol(IDPTemplateIconCol, idpIcon(idpEvent.Icon)),
 			},
 		),
 		handler.AddCreateStatement(
@@ -884,7 +895,7 @@ func (p *idpTemplateProjection) reduceOIDCIDPChanged(event eventstore.Event) (*h
 	ops := make([]func(eventstore.Event) handler.Exec, 0, 2)
 	ops = append(ops,
 		handler.AddUpdateStatement(
-			reduceIDPChangedTemplateColumns(idpEvent.Name, idpEvent.CreationDate(), idpEvent.Sequence(), idpEvent.OptionChanges),
+			reduceIDPChangedIconColumn(reduceIDPChangedTemplateColumns(idpEvent.Name, idpEvent.CreationDate(), idpEvent.Sequence(), idpEvent.OptionChanges), idpEvent.Icon),
 			[]handler.Condition{
 				handler.NewCond(IDPTemplateIDCol, idpEvent.ID),
 				handler.NewCond(IDPTemplateInstanceIDCol, idpEvent.Aggregate().InstanceID),
@@ -935,6 +946,7 @@ func (p *idpTemplateProjection) reduceOIDCIDPMigratedAzureAD(event eventstore.Ev
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 			[]handler.Condition{
 				handler.NewCond(IDPTemplateIDCol, idpEvent.ID),
@@ -987,6 +999,7 @@ func (p *idpTemplateProjection) reduceOIDCIDPMigratedGoogle(event eventstore.Eve
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 			[]handler.Condition{
 				handler.NewCond(IDPTemplateIDCol, idpEvent.ID),
@@ -1046,6 +1059,7 @@ func (p *idpTemplateProjection) reduceJWTIDPAdded(event eventstore.Event) (*hand
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -1136,6 +1150,7 @@ func (p *idpTemplateProjection) reduceOldConfigAdded(event eventstore.Event) (*h
 			handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.AutoRegister),
 			handler.NewCol(IDPTemplateIsAutoUpdateCol, false),
 			handler.NewCol(IDPTemplateAutoLinkingCol, domain.AutoLinkingOptionUnspecified),
+			handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, false),
 		},
 	), nil
 }
@@ -1396,6 +1411,7 @@ func (p *idpTemplateProjection) reduceAzureADIDPAdded(event eventstore.Event) (*
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -1487,6 +1503,7 @@ func (p *idpTemplateProjection) reduceGitHubIDPAdded(event eventstore.Event) (*h
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -1535,6 +1552,7 @@ func (p *idpTemplateProjection) reduceGitHubEnterpriseIDPAdded(event eventstore.
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -1668,6 +1686,7 @@ func (p *idpTemplateProjection) reduceGitLabIDPAdded(event eventstore.Event) (*h
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -1757,6 +1776,7 @@ func (p *idpTemplateProjection) reduceGitLabSelfHostedIDPAdded(event eventstore.
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -1847,6 +1867,7 @@ func (p *idpTemplateProjection) reduceGoogleIDPAdded(event eventstore.Event) (*h
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -1936,6 +1957,7 @@ func (p *idpTemplateProjection) reduceLDAPIDPAdded(event eventstore.Event) (*han
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -2062,6 +2084,7 @@ func (p *idpTemplateProjection) reduceSAMLIDPAdded(event eventstore.Event) (*han
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -2146,6 +2169,7 @@ func (p *idpTemplateProjection) reduceAppleIDPAdded(event eventstore.Event) (*ha
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(
@@ -2279,6 +2303,9 @@ func reduceIDPChangedTemplateColumns(name *string, creationDate time.Time, seque
 	if optionChanges.AutoLinkingOption != nil {
 		cols = append(cols, handler.NewCol(IDPTemplateAutoLinkingCol, *optionChanges.AutoLinkingOption))
 	}
+	if optionChanges.AssumeEmailVerified != nil {
+		cols = append(cols, handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, *optionChanges.AssumeEmailVerified))
+	}
 	return append(cols,
 		handler.NewCol(IDPTemplateChangeDateCol, creationDate),
 		handler.NewCol(IDPTemplateSequenceCol, sequence),
@@ -2311,7 +2338,34 @@ func reduceOAuthIDPChangedColumns(idpEvent idp.OAuthIDPChangedEvent) []handler.C
 	if idpEvent.UsePKCE != nil {
 		oauthCols = append(oauthCols, handler.NewCol(OAuthUsePKCECol, *idpEvent.UsePKCE))
 	}
+	if idpEvent.FieldMapping != nil {
+		oauthCols = append(oauthCols, oauthFieldMappingCol(idpEvent.FieldMapping))
+	}
 	return oauthCols
+}
+
+// reduceIDPChangedIconColumn adds the icon column if the icon was changed; an empty icon is stored as NULL.
+func reduceIDPChangedIconColumn(cols []handler.Column, icon *string) []handler.Column {
+	if icon == nil {
+		return cols
+	}
+	return append(cols, handler.NewCol(IDPTemplateIconCol, idpIcon(*icon)))
+}
+
+// idpIcon returns nil for an empty icon so that the column is NULL.
+func idpIcon(icon string) any {
+	if icon == "" {
+		return nil
+	}
+	return icon
+}
+
+// oauthFieldMappingCol stores the mapping as JSON; an empty mapping is stored as NULL.
+func oauthFieldMappingCol(mapping *idp.OAuthFieldMapping) handler.Column {
+	if mapping.IsEmpty() {
+		return handler.NewCol(OAuthFieldMappingCol, nil)
+	}
+	return handler.NewJSONCol(OAuthFieldMappingCol, mapping)
 }
 
 func reduceOIDCIDPChangedColumns(idpEvent idp.OIDCIDPChangedEvent) []handler.Column {
@@ -2630,6 +2684,7 @@ func (p *idpTemplateProjection) reduceZitadelIDPAdded(event eventstore.Event) (*
 				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
 				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
 				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
 			},
 		),
 		handler.AddCreateStatement(

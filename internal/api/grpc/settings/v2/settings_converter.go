@@ -200,7 +200,10 @@ func identityProviderToPb(idp *query.IDPLoginPolicyLink) *settings.IdentityProvi
 			IsAutoCreation:    idp.IsAutoCreation,
 			IsAutoUpdate:      idp.IsAutoUpdate,
 			AutoLinking:       idp_api.AutoLinkingOptionToPb(idp.AutoLinking),
+
+			AssumeEmailVerified: idp.AssumeEmailVerified,
 		},
+		Icon: idp.Icon,
 	}
 }
 

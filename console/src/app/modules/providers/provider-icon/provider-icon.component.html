@@ -1,0 +1,48 @@
+<div class="provider-icon">
+  <cnsl-form-field class="provider-icon-field">
+    <cnsl-label>{{ 'IDP.ICON.TITLE' | translate }}</cnsl-label>
+    <textarea
+      cnslInput
+      class="provider-icon-textarea"
+      rows="4"
+      [value]="value"
+      [disabled]="disabled"
+      [placeholder]="'IDP.ICON.PLACEHOLDER' | translate"
+      (input)="onTextInput($event)"
+      (blur)="onTouched()"
+    ></textarea>
+  </cnsl-form-field>
+  <p class="provider-icon-desc cnsl-secondary-text">{{ 'IDP.ICON.DESCRIPTION' | translate }}</p>
+
+  <div class="provider-icon-actions">
+    <input #iconFileInput style="display: none" type="file" [accept]="accept" (change)="onFileSelected(iconFileInput)" />
+    <button mat-stroked-button type="button" [disabled]="disabled" (click)="iconFileInput.click()">
+      {{ 'IDP.ICON.UPLOAD' | translate }}
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      color="warn"
+      [disabled]="disabled || !value"
+      [matTooltip]="'IDP.ICON.CLEAR' | translate"
+      (click)="clear()"
+    >
+      <i class="las la-trash"></i>
+    </button>
+
+    @if (previewSrc && !previewFailed) {
+      <div class="provider-icon-preview">
+        <img [src]="previewSrc" [alt]="'IDP.ICON.PREVIEW' | translate" (error)="previewFailed = true" />
+      </div>
+    }
+  </div>
+  @if (fileTooLarge) {
+    <span class="cnsl-error">{{ 'IDP.ICON.FILETOOLARGE' | translate: { max: maxFileSizeKiB } }}</span>
+  }
+  @if (tooLong) {
+    <span class="cnsl-error">{{ 'IDP.ICON.TOOLONG' | translate: { max: maxLength } }}</span>
+  }
+  @if (value && (!previewSrc || previewFailed)) {
+    <span class="cnsl-error">{{ 'IDP.ICON.PREVIEWFAILED' | translate }}</span>
+  }
+</div>

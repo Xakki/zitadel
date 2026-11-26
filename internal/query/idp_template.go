@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -35,6 +36,10 @@ type IDPTemplate struct {
 	IsAutoCreation    bool
 	IsAutoUpdate      bool
 	AutoLinking       domain.AutoLinkingOption
+	// AssumeEmailVerified treats a non-empty email of the external user as verified.
+	AssumeEmailVerified bool
+	// Icon is the normalized data URI of the login button icon (generic OAuth and OIDC only).
+	Icon string
 	*OAuthIDPTemplate
 	*OIDCIDPTemplate
 	*JWTIDPTemplate
@@ -65,6 +70,7 @@ type OAuthIDPTemplate struct {
 	Scopes                database.TextArray[string]
 	IDAttribute           string
 	UsePKCE               bool
+	FieldMapping          *idp.OAuthFieldMapping
 }
 
 type OIDCIDPTemplate struct {
@@ -249,6 +255,14 @@ var (
 		name:  projection.IDPTemplateAutoLinkingCol,
 		table: idpTemplateTable,
 	}
+	IDPTemplateAssumeEmailVerifiedCol = Column{
+		name:  projection.IDPTemplateAssumeEmailVerifiedCol,
+		table: idpTemplateTable,
+	}
+	IDPTemplateIconCol = Column{
+		name:  projection.IDPTemplateIconCol,
+		table: idpTemplateTable,
+	}
 )
 
 var (
@@ -294,6 +308,10 @@ var (
 	}
 	OAuthUsePKCECol = Column{
 		name:  projection.OAuthUsePKCECol,
+		table: oauthIdpTemplateTable,
+	}
+	OAuthFieldMappingCol = Column{
+		name:  projection.OAuthFieldMappingCol,
 		table: oauthIdpTemplateTable,
 	}
 )
@@ -939,6 +957,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			IDPTemplateIsAutoCreationCol.identifier(),
 			IDPTemplateIsAutoUpdateCol.identifier(),
 			IDPTemplateAutoLinkingCol.identifier(),
+			IDPTemplateAssumeEmailVerifiedCol.identifier(),
+			IDPTemplateIconCol.identifier(),
 			// oauth
 			OAuthIDCol.identifier(),
 			OAuthClientIDCol.identifier(),
@@ -949,6 +969,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			OAuthScopesCol.identifier(),
 			OAuthIDAttributeCol.identifier(),
 			OAuthUsePKCECol.identifier(),
+			OAuthFieldMappingCol.identifier(),
 			// oidc
 			OIDCIDCol.identifier(),
 			OIDCIssuerCol.identifier(),
@@ -1079,6 +1100,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			oauthScopes := database.TextArray[string]{}
 			oauthIDAttribute := sql.NullString{}
 			oauthUserPKCE := sql.NullBool{}
+			oauthFieldMapping := []byte(nil)
+			icon := sql.NullString{}
 
 			oidcID := sql.NullString{}
 			oidcIssuer := sql.NullString{}
@@ -1196,6 +1219,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 				&idpTemplate.IsAutoCreation,
 				&idpTemplate.IsAutoUpdate,
 				&idpTemplate.AutoLinking,
+				&idpTemplate.AssumeEmailVerified,
+				&icon,
 				// oauth
 				&oauthID,
 				&oauthClientID,
@@ -1206,6 +1231,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 				&oauthScopes,
 				&oauthIDAttribute,
 				&oauthUserPKCE,
+				&oauthFieldMapping,
 				// oidc
 				&oidcID,
 				&oidcIssuer,
@@ -1316,6 +1342,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			}
 
 			idpTemplate.Name = name.String
+			idpTemplate.Icon = icon.String
 
 			if oauthID.Valid {
 				idpTemplate.OAuthIDPTemplate = &OAuthIDPTemplate{
@@ -1328,6 +1355,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 					Scopes:                oauthScopes,
 					IDAttribute:           oauthIDAttribute.String,
 					UsePKCE:               oauthUserPKCE.Bool,
+					FieldMapping:          unmarshalOAuthFieldMapping(oauthFieldMapping),
 				}
 			}
 			if oidcID.Valid {
@@ -1490,6 +1518,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 			IDPTemplateIsAutoCreationCol.identifier(),
 			IDPTemplateIsAutoUpdateCol.identifier(),
 			IDPTemplateAutoLinkingCol.identifier(),
+			IDPTemplateAssumeEmailVerifiedCol.identifier(),
+			IDPTemplateIconCol.identifier(),
 			// oauth
 			OAuthIDCol.identifier(),
 			OAuthClientIDCol.identifier(),
@@ -1500,6 +1530,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 			OAuthScopesCol.identifier(),
 			OAuthIDAttributeCol.identifier(),
 			OAuthUsePKCECol.identifier(),
+			OAuthFieldMappingCol.identifier(),
 			// oidc
 			OIDCIDCol.identifier(),
 			OIDCIssuerCol.identifier(),
@@ -1635,6 +1666,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 				oauthScopes := database.TextArray[string]{}
 				oauthIDAttribute := sql.NullString{}
 				oauthUserPKCE := sql.NullBool{}
+				oauthFieldMapping := []byte(nil)
+				icon := sql.NullString{}
 
 				oidcID := sql.NullString{}
 				oidcIssuer := sql.NullString{}
@@ -1752,6 +1785,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 					&idpTemplate.IsAutoCreation,
 					&idpTemplate.IsAutoUpdate,
 					&idpTemplate.AutoLinking,
+					&idpTemplate.AssumeEmailVerified,
+					&icon,
 					// oauth
 					&oauthID,
 					&oauthClientID,
@@ -1762,6 +1797,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 					&oauthScopes,
 					&oauthIDAttribute,
 					&oauthUserPKCE,
+					&oauthFieldMapping,
 					// oidc
 					&oidcID,
 					&oidcIssuer,
@@ -1871,6 +1907,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 				}
 
 				idpTemplate.Name = name.String
+				idpTemplate.Icon = icon.String
 
 				if oauthID.Valid {
 					idpTemplate.OAuthIDPTemplate = &OAuthIDPTemplate{
@@ -1883,6 +1920,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 						Scopes:                oauthScopes,
 						IDAttribute:           oauthIDAttribute.String,
 						UsePKCE:               oauthUserPKCE.Bool,
+						FieldMapping:          unmarshalOAuthFieldMapping(oauthFieldMapping),
 					}
 				}
 				if oidcID.Valid {
@@ -2038,4 +2076,16 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 				},
 			}, nil
 		}
+}
+
+// unmarshalOAuthFieldMapping returns nil for an empty or invalid stored mapping.
+func unmarshalOAuthFieldMapping(data []byte) *idp.OAuthFieldMapping {
+	if len(data) == 0 {
+		return nil
+	}
+	mapping := new(idp.OAuthFieldMapping)
+	if err := json.Unmarshal(data, mapping); err != nil || mapping.IsEmpty() {
+		return nil
+	}
+	return mapping
 }

@@ -503,7 +503,18 @@ async function handleAutoLinking(ctx: IDPHandlerContext): Promise<IDPHandlerResu
     };
 
     if (options.autoLinking === AutoLinkingOption.EMAIL && email && emailVerified) {
-      foundUser = await listUsers({ serviceConfig, email, organizationId: organization }).then(onlyMatch);
+      // Both emails must be verified (same rule as the legacy login): otherwise anyone able to
+      // register an unverified account with somebody else's address, or an IdP account with an
+      // address the existing user never proved, could take over or be handed that account.
+      // Like the legacy verified-email query, unverified matches are dropped before the
+      // ambiguity check, so only a single verified human user is ever linked.
+      foundUser = await listUsers({ serviceConfig, email, organizationId: organization }).then((response) =>
+        onlyMatch({
+          result: response.result?.filter(
+            (user) => user.type?.case === "human" && user.type.value.email?.isVerified === true,
+          ),
+        }),
+      );
     } else if (options.autoLinking === AutoLinkingOption.USERNAME) {
       foundUser = await listUsers({
         serviceConfig,

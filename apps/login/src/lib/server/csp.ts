@@ -6,7 +6,8 @@ const BASE_DIRECTIVES: Record<string, string[]> = {
   "connect-src": ["'self'"],
   "style-src": ["'self'", "'unsafe-inline'"],
   "font-src": ["'self'"],
-  "img-src": ["'self'"],
+  // data: is required for IdP button icons, which the API delivers as normalized data URIs.
+  "img-src": ["'self'", "data:"],
   "frame-ancestors": ["'none'"],
   "object-src": ["'none'"],
 };
