@@ -199,7 +199,7 @@ type Steps struct {
 	s77StampEventPositionAtInsert           *StampEventPositionAtInsert
 	s78UniqueConstraintOwners               *UniqueConstraintOwners
 	s80Users14InstanceResourceOwnerIndex    *Users14InstanceResourceOwnerIndex
-	s81IDPTemplate6IconFieldMapping         *IDPTemplate6IconFieldMapping
+	x01IDPTemplate6IconFieldMapping         *IDPTemplate6IconFieldMapping
 	BackfillUniqueConstraintOwners          *BackfillUniqueConstraintOwners
 	RelationalTables                        *TransactionalTables
 }

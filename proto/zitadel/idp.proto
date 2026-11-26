@@ -358,13 +358,13 @@ message OAuthConfig {
     bool use_pkce = 7;
     // Icon of the identity provider shown on the login button.
     // Always a normalized data URI (data:image/(png|jpeg|gif|webp|svg+xml);base64,...) or empty.
-    string icon = 8 [
+    string icon = 1000 [
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             example: "\"data:image/svg+xml;base64,PHN2Zy8+\"";
         }
     ];
     // Custom mapping of the user info response to the Zitadel user fields.
-    OAuthFieldMapping field_mapping = 9;
+    OAuthFieldMapping field_mapping = 1001;
 }
 
 // OAuthFieldMapping defines, per target field, an ordered list of JSON paths into the user info response.
@@ -419,7 +419,7 @@ message GenericOIDCConfig {
     ];
     // Icon of the identity provider shown on the login button.
     // Always a normalized data URI (data:image/(png|jpeg|gif|webp|svg+xml);base64,...) or empty.
-    string icon = 6 [
+    string icon = 1000 [
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             example: "\"data:image/svg+xml;base64,PHN2Zy8+\"";
         }
@@ -614,7 +614,7 @@ message Options {
             description: "Enable if users should get prompted to link an existing Zitadel user to an external account if the selected attribute matches.";
         }
     ];
-    bool assume_email_verified = 6 [
+    bool assume_email_verified = 1000 [
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             description: "Enable if a non-empty email returned by the identity provider should always be treated as verified.";
         }

@@ -367,7 +367,7 @@ message Options {
   AutoLinkingOption auto_linking = 5;
   // Enable if a non-empty email returned by the identity provider should
   // always be treated as verified.
-  bool assume_email_verified = 6;
+  bool assume_email_verified = 1000;
 }
 
 enum AutoLinkingOption {

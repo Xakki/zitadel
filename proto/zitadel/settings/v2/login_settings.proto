@@ -171,7 +171,7 @@ message IdentityProvider {
   zitadel.idp.v2.Options options = 4;
   // Icon of the identity provider for the login button.
   // Always a normalized data URI (data:image/(png|jpeg|gif|webp|svg+xml);base64,...) or empty.
-  string icon = 5;
+  string icon = 1000;
 }
 
 enum IdentityProviderType {

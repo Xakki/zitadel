@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	//go:embed 81.sql
+	//go:embed x01_idp_icon_field_mapping.sql
 	addIDPTemplate6IconFieldMapping string
 )
 
@@ -24,6 +24,12 @@ func (mig *IDPTemplate6IconFieldMapping) Execute(ctx context.Context, _ eventsto
 	return err
 }
 
+// String returns the stored identity of this step.
+//
+// The name is frozen: setup records it in the eventstore (system.migration.* events) and this step has already
+// run in production under this name. The "81_" prefix is historical. The files and the Steps field carry the
+// fork prefix "x01" so that they cannot clash with upstream step 81.
+// Changing the returned value would run the step again under the new name.
 func (mig *IDPTemplate6IconFieldMapping) String() string {
 	return "81_idp_templates6_add_icon_field_mapping"
 }

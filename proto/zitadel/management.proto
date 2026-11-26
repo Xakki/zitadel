@@ -13140,14 +13140,14 @@ message AddGenericOAuthProviderRequest {
     bool use_pkce = 10;
     // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
     // Stored as a normalized data URI.
-    string icon = 11 [
+    string icon = 1000 [
         (validate.rules).string = {max_len: 24576},
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             max_length: 24576;
         }
     ];
     // Custom mapping of the user info response to the Zitadel user fields.
-    zitadel.idp.v1.OAuthFieldMapping field_mapping = 12;
+    zitadel.idp.v1.OAuthFieldMapping field_mapping = 1001;
 }
 
 message AddGenericOAuthProviderResponse {
@@ -13219,7 +13219,7 @@ message UpdateGenericOAuthProviderRequest {
     bool use_pkce = 11;
     // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
     // Not set leaves the icon unchanged, an empty string removes it.
-    optional string icon = 12 [
+    optional string icon = 1000 [
         (validate.rules).string = {max_len: 24576},
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             max_length: 24576;
@@ -13227,7 +13227,7 @@ message UpdateGenericOAuthProviderRequest {
     ];
     // Custom mapping of the user info response to the Zitadel user fields.
     // Not set leaves the mapping unchanged, an empty mapping removes it.
-    optional zitadel.idp.v1.OAuthFieldMapping field_mapping = 13;
+    optional zitadel.idp.v1.OAuthFieldMapping field_mapping = 1001;
 }
 
 message UpdateGenericOAuthProviderResponse {
@@ -13275,7 +13275,7 @@ message AddGenericOIDCProviderRequest {
     bool use_pkce = 8;
     // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
     // Stored as a normalized data URI.
-    string icon = 9 [
+    string icon = 1000 [
         (validate.rules).string = {max_len: 24576},
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             max_length: 24576;
@@ -13336,7 +13336,7 @@ message UpdateGenericOIDCProviderRequest {
     bool use_pkce = 9;
     // Icon for the login button: SVG markup, a data URI or raw base64 (PNG, JPEG, GIF, WebP or SVG, max 16 KiB decoded).
     // Not set leaves the icon unchanged, an empty string removes it.
-    optional string icon = 10 [
+    optional string icon = 1000 [
         (validate.rules).string = {max_len: 24576},
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             max_length: 24576;
