@@ -53,6 +53,8 @@ type IDPTemplate struct {
 	*AppleIDPTemplate
 	*SAMLIDPTemplate
 	*ZitadelIDPTemplate
+	*YandexIDPTemplate
+	*VKIDIDPTemplate
 }
 
 type IDPTemplates struct {
@@ -1071,6 +1073,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			ZitadelClientSecretCol.identifier(),
 			ZitadelScopesCol.identifier(),
 			ZitadelInstanceRolesInfoCol.identifier(),
+			// fork providers
+			ExtIDPConfigCol.identifier(),
 		).From(idpTemplateTable.identifier()).
 			LeftJoin(join(OAuthIDCol, IDPTemplateIDCol)).
 			LeftJoin(join(OIDCIDCol, IDPTemplateIDCol)).
@@ -1085,6 +1089,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			LeftJoin(join(LDAPIDCol, IDPTemplateIDCol)).
 			LeftJoin(join(AppleIDCol, IDPTemplateIDCol)).
 			LeftJoin(join(ZitadelIDCol, IDPTemplateIDCol)).
+			LeftJoin(join(ExtIDPIDCol, IDPTemplateIDCol)).
 			PlaceholderFormat(sq.Dollar),
 		func(row *sql.Row) (*IDPTemplate, error) {
 			idpTemplate := new(IDPTemplate)
@@ -1203,6 +1208,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			zitadelIssuer := sql.NullString{}
 			zitadelScopes := database.TextArray[string]{}
 			zitadelInstanceRolesInfo := database.JSONArray[idp.RolesInfo]{}
+
+			extConfig := []byte(nil)
 
 			err := row.Scan(
 				&idpTemplate.ID,
@@ -1333,6 +1340,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 				&zitadelClientSecret,
 				&zitadelScopes,
 				&zitadelInstanceRolesInfo,
+				// fork providers
+				&extConfig,
 			)
 			if err != nil {
 				if errors.Is(err, sql.ErrNoRows) {
@@ -1497,6 +1506,9 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 					InstanceRolesInfo: zitadelInstanceRolesInfo,
 				}
 			}
+			if err := scanExtTemplate(idpTemplate, extConfig); err != nil {
+				return nil, zerrors.ThrowInternal(err, "EXTIDP-Qs4nV7", "Errors.Internal")
+			}
 			return idpTemplate, nil
 		}
 }
@@ -1632,6 +1644,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 			ZitadelClientSecretCol.identifier(),
 			ZitadelScopesCol.identifier(),
 			ZitadelInstanceRolesInfoCol.identifier(),
+			// fork providers
+			ExtIDPConfigCol.identifier(),
 			// count
 			countColumn.identifier(),
 		).From(idpTemplateTable.identifier()).
@@ -1648,6 +1662,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 			LeftJoin(join(LDAPIDCol, IDPTemplateIDCol)).
 			LeftJoin(join(AppleIDCol, IDPTemplateIDCol)).
 			LeftJoin(join(ZitadelIDCol, IDPTemplateIDCol)).
+			LeftJoin(join(ExtIDPIDCol, IDPTemplateIDCol)).
 			PlaceholderFormat(sq.Dollar),
 		func(rows *sql.Rows) (*IDPTemplates, error) {
 			templates := make([]*IDPTemplate, 0)
@@ -1769,6 +1784,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 				zitadelClientSecret := new(crypto.CryptoValue)
 				zitadelScopes := database.TextArray[string]{}
 				zitadelInstanceRolesInfo := database.JSONArray[idp.RolesInfo]{}
+
+				extConfig := []byte(nil)
 
 				err := rows.Scan(
 					&idpTemplate.ID,
@@ -1899,6 +1916,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 					&zitadelClientSecret,
 					&zitadelScopes,
 					&zitadelInstanceRolesInfo,
+					// fork providers
+					&extConfig,
 					&count,
 				)
 
@@ -2061,6 +2080,9 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 						Scopes:            zitadelScopes,
 						InstanceRolesInfo: zitadelInstanceRolesInfo,
 					}
+				}
+				if err := scanExtTemplate(idpTemplate, extConfig); err != nil {
+					return nil, zerrors.ThrowInternal(err, "EXTIDP-Ql6bH2", "Errors.Internal")
 				}
 				templates = append(templates, idpTemplate)
 			}

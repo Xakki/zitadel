@@ -143,7 +143,9 @@ var (
 		` projections.idp_templates6_zitadel.client_id,` +
 		` projections.idp_templates6_zitadel.client_secret,` +
 		` projections.idp_templates6_zitadel.scopes,` +
-		` projections.idp_templates6_zitadel.instance_roles_info` +
+		` projections.idp_templates6_zitadel.instance_roles_info,` +
+		// fork providers
+		` projections.idp_templates6_ext.config` +
 		` FROM projections.idp_templates6` +
 		` LEFT JOIN projections.idp_templates6_oauth2 ON projections.idp_templates6.id = projections.idp_templates6_oauth2.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_oauth2.instance_id` +
 		` LEFT JOIN projections.idp_templates6_oidc ON projections.idp_templates6.id = projections.idp_templates6_oidc.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_oidc.instance_id` +
@@ -157,7 +159,8 @@ var (
 		` LEFT JOIN projections.idp_templates6_saml ON projections.idp_templates6.id = projections.idp_templates6_saml.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_saml.instance_id` +
 		` LEFT JOIN projections.idp_templates6_ldap2 ON projections.idp_templates6.id = projections.idp_templates6_ldap2.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_ldap2.instance_id` +
 		` LEFT JOIN projections.idp_templates6_apple ON projections.idp_templates6.id = projections.idp_templates6_apple.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_apple.instance_id` +
-		` LEFT JOIN projections.idp_templates6_zitadel ON projections.idp_templates6.id = projections.idp_templates6_zitadel.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_zitadel.instance_id`
+		` LEFT JOIN projections.idp_templates6_zitadel ON projections.idp_templates6.id = projections.idp_templates6_zitadel.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_zitadel.instance_id` +
+		` LEFT JOIN projections.idp_templates6_ext ON projections.idp_templates6.id = projections.idp_templates6_ext.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_ext.instance_id`
 	idpTemplateCols = []string{
 		"id",
 		"resource_owner",
@@ -287,6 +290,8 @@ var (
 		"client_secret",
 		"scopes",
 		"instance_roles_info",
+		// fork providers
+		"config",
 	}
 	idpTemplatesQuery = `SELECT projections.idp_templates6.id,` +
 		` projections.idp_templates6.resource_owner,` +
@@ -416,6 +421,8 @@ var (
 		` projections.idp_templates6_zitadel.client_secret,` +
 		` projections.idp_templates6_zitadel.scopes,` +
 		` projections.idp_templates6_zitadel.instance_roles_info,` +
+		// fork providers
+		` projections.idp_templates6_ext.config,` +
 		` COUNT(*) OVER ()` +
 		` FROM projections.idp_templates6` +
 		` LEFT JOIN projections.idp_templates6_oauth2 ON projections.idp_templates6.id = projections.idp_templates6_oauth2.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_oauth2.instance_id` +
@@ -430,7 +437,8 @@ var (
 		` LEFT JOIN projections.idp_templates6_saml ON projections.idp_templates6.id = projections.idp_templates6_saml.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_saml.instance_id` +
 		` LEFT JOIN projections.idp_templates6_ldap2 ON projections.idp_templates6.id = projections.idp_templates6_ldap2.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_ldap2.instance_id` +
 		` LEFT JOIN projections.idp_templates6_apple ON projections.idp_templates6.id = projections.idp_templates6_apple.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_apple.instance_id` +
-		` LEFT JOIN projections.idp_templates6_zitadel ON projections.idp_templates6.id = projections.idp_templates6_zitadel.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_zitadel.instance_id`
+		` LEFT JOIN projections.idp_templates6_zitadel ON projections.idp_templates6.id = projections.idp_templates6_zitadel.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_zitadel.instance_id` +
+		` LEFT JOIN projections.idp_templates6_ext ON projections.idp_templates6.id = projections.idp_templates6_ext.idp_id AND projections.idp_templates6.instance_id = projections.idp_templates6_ext.instance_id`
 	idpTemplatesCols = []string{
 		"id",
 		"resource_owner",
@@ -560,6 +568,8 @@ var (
 		"client_secret",
 		"scopes",
 		"instance_roles_info",
+		// fork providers
+		"config",
 		// count
 		"count",
 	}
@@ -730,6 +740,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -897,6 +909,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -1062,6 +1076,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -1226,6 +1242,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -1388,6 +1406,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -1549,6 +1569,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						// fork providers
 						nil,
 					},
 				),
@@ -1713,6 +1735,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -1874,6 +1898,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						// fork providers
 						nil,
 					},
 				),
@@ -2042,6 +2068,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						// fork providers
 						nil,
 					},
 				),
@@ -2226,6 +2254,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -2390,6 +2420,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						database.TextArray[string]{"profile"},
 						[]byte(`[{"organizationId":"org1","organizationDomain":"org1.com"}]`),
+						// fork providers
+						nil,
 					},
 				),
 			},
@@ -2558,6 +2590,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						// fork providers
 						nil,
 					},
 				),
@@ -2751,6 +2785,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							// fork providers
+							nil,
 						},
 					},
 				),
@@ -2943,6 +2979,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							// fork providers
+							nil,
 						},
 					},
 				),
@@ -3108,6 +3146,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							// fork providers
+							nil,
 						},
 						{
 							"idp-id-saml",
@@ -3237,6 +3277,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							// fork providers
 							nil,
 						},
 						{
@@ -3368,6 +3410,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							// fork providers
+							nil,
 						},
 						{
 							"idp-id-oauth",
@@ -3497,6 +3541,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							// fork providers
 							nil,
 						},
 						{
@@ -3628,6 +3674,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							// fork providers
+							nil,
 						},
 						{
 							"idp-id-jwt",
@@ -3757,6 +3805,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							// fork providers
 							nil,
 						},
 						{
@@ -3888,6 +3938,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							database.TextArray[string]{"profile"},
 							[]byte(`[{"organizationId":"org1","organizationDomain":"org1.com"}]`),
+							// fork providers
+							nil,
 						},
 					},
 				),

@@ -26,7 +26,7 @@ func (*relationalTablesProjection) Name() string {
 }
 
 func (p *relationalTablesProjection) Reducers() []handler.AggregateReducer {
-	return []handler.AggregateReducer{
+	reducers := []handler.AggregateReducer{
 		{
 			Aggregate: permission.AggregateType,
 			EventReducers: []handler.EventReducer{
@@ -1459,4 +1459,5 @@ func (p *relationalTablesProjection) Reducers() []handler.AggregateReducer {
 			},
 		},
 	}
+	return appendExtReducers(reducers, p.extReducers())
 }

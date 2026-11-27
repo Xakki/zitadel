@@ -417,11 +417,12 @@ func (*idpTemplateProjection) Init() *old_handler.Check {
 			IDPTemplateZitadelSuffix,
 			handler.WithForeignKey(handler.NewForeignKeyOfPublicKeys()),
 		),
+		extIDPTemplateTable(),
 	)
 }
 
 func (p *idpTemplateProjection) Reducers() []handler.AggregateReducer {
-	return []handler.AggregateReducer{
+	reducers := []handler.AggregateReducer{
 		{
 			Aggregate: instance.AggregateType,
 			EventReducers: []handler.EventReducer{
@@ -729,6 +730,7 @@ func (p *idpTemplateProjection) Reducers() []handler.AggregateReducer {
 			},
 		},
 	}
+	return appendExtReducers(reducers, p.extReducers())
 }
 
 func (p *idpTemplateProjection) reduceOAuthIDPAdded(event eventstore.Event) (*handler.Statement, error) {
