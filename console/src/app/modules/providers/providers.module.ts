@@ -6,6 +6,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
@@ -36,6 +37,8 @@ import { ProviderNextComponent } from './provider-next/provider-next.component';
 import { ProviderNextService } from './provider-next/provider-next.service';
 import { ProviderFieldMappingComponent } from './provider-field-mapping/provider-field-mapping.component';
 import { ProviderIconComponent } from './provider-icon/provider-icon.component';
+import { ProviderVKIDComponent } from './provider-vkid/provider-vkid.component';
+import { ProviderYandexComponent } from './provider-yandex/provider-yandex.component';
 
 @NgModule({
   declarations: [
@@ -57,6 +60,8 @@ import { ProviderIconComponent } from './provider-icon/provider-icon.component';
     ProviderNextComponent,
     ProviderFieldMappingComponent,
     ProviderIconComponent,
+    ProviderYandexComponent,
+    ProviderVKIDComponent,
   ],
   imports: [
     ProvidersRoutingModule,
@@ -73,6 +78,7 @@ import { ProviderIconComponent } from './provider-icon/provider-icon.component';
     MatChipsModule,
     CardModule,
     MatCheckboxModule,
+    MatRadioModule,
     MatTooltipModule,
     TranslateModule,
     ProviderOptionsModule,

@@ -33,6 +33,38 @@
     class="item card"
     [routerLink]="
       serviceType === PolicyComponentServiceType.ADMIN
+        ? ['/instance', 'provider', 'yandex', 'create']
+        : serviceType === PolicyComponentServiceType.MGMT
+          ? ['/org', 'provider', 'yandex', 'create']
+          : []
+    "
+  >
+    <img class="idp-logo" src="./assets/images/idp/yandex.svg" alt="Yandex ID" />
+    <div class="text-container">
+      <span class="title">Yandex ID</span>
+    </div>
+  </a>
+
+  <a
+    class="item card"
+    [routerLink]="
+      serviceType === PolicyComponentServiceType.ADMIN
+        ? ['/instance', 'provider', 'vkid', 'create']
+        : serviceType === PolicyComponentServiceType.MGMT
+          ? ['/org', 'provider', 'vkid', 'create']
+          : []
+    "
+  >
+    <img class="idp-logo" src="./assets/images/idp/vkid.svg" alt="VK ID" />
+    <div class="text-container">
+      <span class="title">VK ID</span>
+    </div>
+  </a>
+
+  <a
+    class="item card"
+    [routerLink]="
+      serviceType === PolicyComponentServiceType.ADMIN
         ? ['/instance', 'provider', 'azure-ad', 'create']
         : serviceType === PolicyComponentServiceType.MGMT
           ? ['/org', 'provider', 'azure-ad', 'create']

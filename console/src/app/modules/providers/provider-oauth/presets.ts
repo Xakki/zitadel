@@ -15,7 +15,8 @@ export interface OAuthProviderPreset {
 export const OAUTH_PROVIDER_PRESETS: OAuthProviderPreset[] = [
   {
     key: 'yandex',
-    name: 'Yandex',
+    // for existing setups; new setups should use the native Yandex ID provider
+    name: 'Yandex (generic OAuth)',
     idAttribute: 'id',
     fieldMapping: {
       email: ['default_email', 'emails.0'],
@@ -24,17 +25,6 @@ export const OAUTH_PROVIDER_PRESETS: OAuthProviderPreset[] = [
       display_name: ['display_name', 'real_name'],
       preferred_username: ['login'],
       // No avatar: Yandex returns only an avatar ID, not a URL.
-    },
-  },
-  {
-    key: 'vkid',
-    name: 'VK ID',
-    idAttribute: 'user.user_id',
-    fieldMapping: {
-      email: ['user.email'],
-      given_name: ['user.first_name'],
-      family_name: ['user.last_name'],
-      avatar_url: ['user.avatar'],
     },
   },
 ];

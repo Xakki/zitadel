@@ -1,0 +1,16 @@
+.service-token-state {
+  margin: 0.5rem 0 0.25rem 0;
+  font-size: 14px;
+}
+
+.service-token-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+.service-token-remove-warning {
+  display: block;
+  max-width: 500px;
+}

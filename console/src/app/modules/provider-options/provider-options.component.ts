@@ -11,6 +11,9 @@ import { Options, AutoLinkingOption } from 'src/app/proto/generated/zitadel/idp_
 })
 export class ProviderOptionsComponent implements OnChanges, OnDestroy {
   @Input() public initialOptions?: Options.AsObject;
+  // false for providers which always treat the email as verified; the value is still passed on unchanged
+  @Input() public showAssumeEmailVerified: boolean = true;
+  @Input() public assumeEmailVerifiedDescriptionKey: string = 'IDP.OPTIONS.ASSUMEEMAILVERIFIED_DESC';
   @Output() public optionsChanged: EventEmitter<Options> = new EventEmitter<Options>();
   private destroy$: Subject<void> = new Subject();
   public form: FormGroup = new FormGroup({

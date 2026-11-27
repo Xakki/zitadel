@@ -268,6 +268,10 @@ export class IdpTableComponent implements OnInit, OnDestroy {
           return [row.owner === IDPOwnerType.IDP_OWNER_TYPE_SYSTEM ? '/instance' : '/org', 'provider', 'saml', row.id];
         case ProviderType.PROVIDER_TYPE_ZITADEL:
           return [row.owner === IDPOwnerType.IDP_OWNER_TYPE_SYSTEM ? '/instance' : '/org', 'provider', 'zitadel', row.id];
+        case ProviderType.PROVIDER_TYPE_YANDEX:
+          return [row.owner === IDPOwnerType.IDP_OWNER_TYPE_SYSTEM ? '/instance' : '/org', 'provider', 'yandex', row.id];
+        case ProviderType.PROVIDER_TYPE_VKID:
+          return [row.owner === IDPOwnerType.IDP_OWNER_TYPE_SYSTEM ? '/instance' : '/org', 'provider', 'vkid', row.id];
       }
     }
   }

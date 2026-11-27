@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PLACEHOLDER, not a brand logo: a generic identity icon.
+     Replace this file with the official VK ID logo, unmodified, once the owner supplies it
+     (keep the path: assets/images/idp/vkid.svg). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <circle cx="18" cy="18" r="17" fill="#8a939b"/>
+  <circle cx="18" cy="14" r="6" fill="#ffffff"/>
+  <path d="M7.5 28.5c1.8-4.6 5.8-7 10.5-7s8.7 2.4 10.5 7a15 15 0 0 1-21 0z" fill="#ffffff"/>
+</svg>

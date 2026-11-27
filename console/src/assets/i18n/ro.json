@@ -2406,7 +2406,32 @@
       "REMOVED": "Eliminat cu succes."
     },
     "ISIDTOKENMAPPING": "Mapați din tokenul ID",
-    "ISIDTOKENMAPPING_DESC": "Dacă este selectat, informațiile despre furnizor sunt mapate din tokenul ID, nu din endpoint-ul userinfo."
+    "ISIDTOKENMAPPING_DESC": "Dacă este selectat, informațiile despre furnizor sunt mapate din tokenul ID, nu din endpoint-ul userinfo.",
+    "EXT": {
+      "NAME_HINT": "Shown in the login interface. If empty, \"{{name}}\" is used.",
+      "SCOPES_HINT": "If the list is empty, the default scopes are used: {{scopes}}",
+      "YANDEX": {
+        "TITLE": "Yandex ID Provider",
+        "DESCRIPTION": "Enter the credentials of your Yandex OAuth application. This is the native Yandex ID provider: no endpoints or field mapping are needed.",
+        "CLIENTSECRET_HINT": "Leave blank to keep the stored client secret.",
+        "EMAILTRUST": "Email trust: every email returned by Yandex ID is treated as verified and can be used for account linking by email. This is built into the provider and cannot be turned off."
+      },
+      "VKID": {
+        "TITLE": "VK ID Provider",
+        "DESCRIPTION": "Enter the data of your VK ID application. This is the native VK ID provider: no endpoints or field mapping are needed.",
+        "SERVICETOKEN": "Service token (optional)",
+        "SERVICETOKEN_HINT": "For a confidential VK ID application. Leave empty for a public application.",
+        "SERVICETOKEN_STORED": "A service token is stored. It is never shown.",
+        "SERVICETOKEN_NOTSTORED": "No service token is stored (public application).",
+        "SERVICETOKEN_KEEP": "Leave the service token unchanged",
+        "SERVICETOKEN_REPLACE": "Set a new service token",
+        "SERVICETOKEN_REMOVE": "Remove the stored service token",
+        "SERVICETOKEN_REMOVE_WARNING": "Saving removes the stored service token. The application is then treated as public.",
+        "EMAILTRUST_OFF": "Email trust: emails returned by VK ID are treated as unverified, so accounts are not linked by email. This is the default and can be changed in the optional settings.",
+        "EMAILTRUST_ON": "Email trust: \"Provider guarantees verified emails\" is enabled, so every email returned by VK ID is treated as verified and trusted for account linking by email.",
+        "ASSUMEEMAILVERIFIED_DESC": "Off by default: VK ID does not state whether an email is verified (its \"verified\" flag is the checkmark of public figures). If selected, Zitadel treats every email returned by VK ID as verified and trusts it for account linking by email. Enable only if you accept this risk."
+      }
+    }
   },
   "MFA": {
     "LIST": {

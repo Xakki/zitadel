@@ -15,6 +15,8 @@ import { ProviderOAuthComponent } from './provider-oauth/provider-oauth.componen
 import { ProviderOIDCComponent } from './provider-oidc/provider-oidc.component';
 import { ProviderSamlSpComponent } from './provider-saml-sp/provider-saml-sp.component';
 import { ProviderZitadelComponent } from './provider-zitadel/provider-zitadel.component';
+import { ProviderVKIDComponent } from './provider-vkid/provider-vkid.component';
+import { ProviderYandexComponent } from './provider-yandex/provider-yandex.component';
 
 const typeMap = {
   [ProviderType.PROVIDER_TYPE_AZURE_AD]: { path: 'azure-ad', component: ProviderAzureADComponent },
@@ -33,6 +35,8 @@ const typeMap = {
   [ProviderType.PROVIDER_TYPE_APPLE]: { path: 'apple', component: ProviderAppleComponent },
   [ProviderType.PROVIDER_TYPE_SAML]: { path: 'saml', component: ProviderSamlSpComponent },
   [ProviderType.PROVIDER_TYPE_ZITADEL]: { path: 'zitadel', component: ProviderZitadelComponent },
+  [ProviderType.PROVIDER_TYPE_YANDEX]: { path: 'yandex', component: ProviderYandexComponent },
+  [ProviderType.PROVIDER_TYPE_VKID]: { path: 'vkid', component: ProviderVKIDComponent },
 };
 
 const routes: Routes = Object.values(typeMap).map(({ path, component }) => {

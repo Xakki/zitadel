@@ -1,0 +1,146 @@
+<cnsl-create-layout
+  title="{{ routeId ? ('IDP.DETAIL.TITLE' | translate) : ('IDP.CREATE.TITLE' | translate) }}"
+  (closed)="close()"
+>
+  <div class="identity-provider-create-content">
+    <div class="identity-provider-title-row">
+      <img class="idp-logo" src="./assets/images/idp/vkid.svg" alt="VK ID" />
+      <h1>{{ 'IDP.EXT.VKID.TITLE' | translate }}</h1>
+      @if (exists$ | async) {
+        @if ({ isNotActive: (activateLink$ | async) }; as idp) {
+          <div
+            class="cnsl-state-dot"
+            [matTooltip]="(idp.isNotActive ? 'IDP.STATES.2' : 'IDP.STATES.1') | translate"
+            [ngClass]="{ active: !idp.isNotActive, inactive: !!idp.isNotActive }"
+          ></div>
+        }
+      }
+      @if (loading) {
+        <mat-spinner diameter="25" color="primary"></mat-spinner>
+      }
+    </div>
+
+    <cnsl-provider-next
+      [configureProvider]="(justCreated$ | async) === ''"
+      [configureTitle]="'DESCRIPTIONS.SETTINGS.IDPS.CALLBACK.TITLE' | translate: { provider: 'VK ID' }"
+      [configureDescription]="'DESCRIPTIONS.SETTINGS.IDPS.CALLBACK.DESCRIPTION' | translate: { provider: 'VK ID' }"
+      [autofillLink]="autofillLink$ | async"
+      [activateLink]="activateLink$ | async"
+      [copyUrls]="copyUrls$ | async"
+      [expanded]="!!(expandWhatNow$ | async)"
+      (activate)="activate()"
+    ></cnsl-provider-next>
+
+    <p class="identity-provider-desc cnsl-secondary-text">
+      {{ !provider ? ('IDP.EXT.VKID.DESCRIPTION' | translate) : ('IDP.DETAIL.DESCRIPTION' | translate) }}
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submitForm()">
+      <div class="identity-provider-content">
+        <cnsl-form-field class="formfield">
+          <cnsl-label>{{ 'IDP.CLIENTID' | translate }}</cnsl-label>
+          <input cnslInput formControlName="clientId" />
+        </cnsl-form-field>
+
+        @if (existingId) {
+          <p class="service-token-state cnsl-secondary-text">
+            {{ (hasServiceToken ? 'IDP.EXT.VKID.SERVICETOKEN_STORED' : 'IDP.EXT.VKID.SERVICETOKEN_NOTSTORED') | translate }}
+          </p>
+          <mat-radio-group class="service-token-actions" formControlName="serviceTokenAction">
+            <mat-radio-button value="keep">{{ 'IDP.EXT.VKID.SERVICETOKEN_KEEP' | translate }}</mat-radio-button>
+            <mat-radio-button value="replace">{{ 'IDP.EXT.VKID.SERVICETOKEN_REPLACE' | translate }}</mat-radio-button>
+            @if (hasServiceToken) {
+              <mat-radio-button value="remove">{{ 'IDP.EXT.VKID.SERVICETOKEN_REMOVE' | translate }}</mat-radio-button>
+            }
+          </mat-radio-group>
+          @if (form.controls.serviceTokenAction.value === 'remove') {
+            <cnsl-info-section class="service-token-remove-warning" [type]="InfoSectionType.WARN">
+              <span>{{ 'IDP.EXT.VKID.SERVICETOKEN_REMOVE_WARNING' | translate }}</span>
+            </cnsl-info-section>
+          }
+        }
+        @if (!existingId || form.controls.serviceTokenAction.value === 'replace') {
+          <cnsl-form-field class="formfield">
+            <cnsl-label>{{ 'IDP.EXT.VKID.SERVICETOKEN' | translate }}</cnsl-label>
+            <input cnslInput formControlName="serviceToken" autocomplete="off" />
+            @if (!existingId) {
+              <span class="name-hint cnsl-secondary-text" cnslHint>{{ 'IDP.EXT.VKID.SERVICETOKEN_HINT' | translate }}</span>
+            }
+          </cnsl-form-field>
+        }
+
+        <cnsl-info-section class="email-trust">
+          <span>{{
+            (options.getAssumeEmailVerified() ? 'IDP.EXT.VKID.EMAILTRUST_ON' : 'IDP.EXT.VKID.EMAILTRUST_OFF') | translate
+          }}</span>
+        </cnsl-info-section>
+
+        <div class="identity-provider-optional-h-wrapper">
+          <h2>{{ 'IDP.OPTIONAL' | translate }}</h2>
+          <button class="optional-toggle" (click)="toggleOptional()" type="button" mat-icon-button>
+            @if (showOptional) {
+              <mat-icon>keyboard_arrow_up</mat-icon>
+            }
+            @if (!showOptional) {
+              <mat-icon>keyboard_arrow_down</mat-icon>
+            }
+          </button>
+        </div>
+        @if (showOptional) {
+          <div>
+            <div class="idp-scopes">
+              <div class="flex-line">
+                <cnsl-form-field class="formfield">
+                  <cnsl-label>{{ 'IDP.SCOPESLIST' | translate }}</cnsl-label>
+                  <input
+                    #scopeInput
+                    cnslInput
+                    [matChipInputFor]="chipScopesList"
+                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                    [matChipInputAddOnBlur]="true"
+                    (matChipInputTokenEnd)="addScope($event)"
+                  />
+                  <span class="name-hint cnsl-secondary-text" cnslHint>{{
+                    'IDP.EXT.SCOPES_HINT' | translate: { scopes: defaultScopes }
+                  }}</span>
+                </cnsl-form-field>
+                <button class="scope-add-button" type="button" (click)="addScopeFromInput(scopeInput)" mat-icon-button>
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+              <cnsl-form-field class="formfield">
+                <mat-chip-grid #chipScopesList aria-label="scope selection">
+                  @for (scope of scopes; track scope) {
+                    <mat-chip-row class="chip" removable (removed)="removeScope(scope)">
+                      {{ scope }} <mat-icon matChipRemove>cancel</mat-icon>
+                    </mat-chip-row>
+                  }
+                </mat-chip-grid>
+              </cnsl-form-field>
+            </div>
+            <cnsl-form-field class="formfield">
+              <cnsl-label>{{ 'IDP.NAME' | translate }}</cnsl-label>
+              <input cnslInput formControlName="name" />
+              <span class="name-hint cnsl-secondary-text" cnslHint>{{
+                'IDP.EXT.NAME_HINT' | translate: { name: 'VK ID' }
+              }}</span>
+            </cnsl-form-field>
+            <cnsl-provider-options
+              [initialOptions]="initialOptions"
+              assumeEmailVerifiedDescriptionKey="IDP.EXT.VKID.ASSUMEEMAILVERIFIED_DESC"
+              (optionsChanged)="options = $event"
+            ></cnsl-provider-options>
+          </div>
+        }
+      </div>
+
+      <div class="identity-provider-create-actions">
+        <button color="primary" mat-raised-button class="continue-button" [disabled]="!canSubmit" type="submit">
+          @if ({ exists: (exists$ | async) }; as idp) {
+            <span>{{ (!!idp.exists ? 'ACTIONS.SAVE' : 'ACTIONS.CREATE') | translate }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</cnsl-create-layout>

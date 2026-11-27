@@ -46,6 +46,18 @@
                   Google
                 </div>
               }
+              @case (ProviderType.PROVIDER_TYPE_YANDEX) {
+                <div class="idp-table-provider-type">
+                  <img class="idp-logo" src="./assets/images/idp/yandex.svg" alt="yandex id" />
+                  Yandex ID
+                </div>
+              }
+              @case (ProviderType.PROVIDER_TYPE_VKID) {
+                <div class="idp-table-provider-type">
+                  <img class="idp-logo" src="./assets/images/idp/vkid.svg" alt="vk id" />
+                  VK ID
+                </div>
+              }
               @case (ProviderType.PROVIDER_TYPE_GITHUB) {
                 <div class="idp-table-provider-type">
                   <img class="idp-logo dark" src="./assets/images/idp/github-dark.svg" alt="github" />

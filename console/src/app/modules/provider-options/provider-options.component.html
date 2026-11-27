@@ -33,10 +33,14 @@
       }
     </mat-select>
   </cnsl-info-section>
-  <cnsl-info-section class="auto-reg-info">
-    <div>
-      <p class="checkbox-desc">{{ 'IDP.OPTIONS.ASSUMEEMAILVERIFIED_DESC' | translate }}</p>
-      <mat-checkbox formControlName="assumeEmailVerified">{{ 'IDP.OPTIONS.ASSUMEEMAILVERIFIED' | translate }}</mat-checkbox>
-    </div>
-  </cnsl-info-section>
+  @if (showAssumeEmailVerified) {
+    <cnsl-info-section class="auto-reg-info">
+      <div>
+        <p class="checkbox-desc">{{ assumeEmailVerifiedDescriptionKey | translate }}</p>
+        <mat-checkbox formControlName="assumeEmailVerified">{{
+          'IDP.OPTIONS.ASSUMEEMAILVERIFIED' | translate
+        }}</mat-checkbox>
+      </div>
+    </cnsl-info-section>
+  }
 </form>
