@@ -2052,6 +2052,10 @@ func (wm *IDPRemoveWriteModel) Reduce() error {
 			wm.reduceRemoved(e.ConfigID)
 		case *idp.ZitadelIDPAddedEvent:
 			wm.reduceAdded(e.ID)
+		case *idp.YandexIDPAddedEvent:
+			wm.reduceAdded(e.ID)
+		case *idp.VKIDIDPAddedEvent:
+			wm.reduceAdded(e.ID)
 		}
 	}
 	return wm.WriteModel.Reduce()
@@ -2168,6 +2172,14 @@ func (wm *IDPTypeWriteModel) Reduce() error {
 			wm.reduceAdded(e.ID, domain.IDPTypeZitadel, e.Aggregate())
 		case *org.ZitadelIDPAddedEvent:
 			wm.reduceAdded(e.ID, domain.IDPTypeZitadel, e.Aggregate())
+		case *instance.YandexIDPAddedEvent:
+			wm.reduceAdded(e.ID, domain.IDPTypeYandex, e.Aggregate())
+		case *org.YandexIDPAddedEvent:
+			wm.reduceAdded(e.ID, domain.IDPTypeYandex, e.Aggregate())
+		case *instance.VKIDIDPAddedEvent:
+			wm.reduceAdded(e.ID, domain.IDPTypeVKID, e.Aggregate())
+		case *org.VKIDIDPAddedEvent:
+			wm.reduceAdded(e.ID, domain.IDPTypeVKID, e.Aggregate())
 		}
 	}
 	return wm.WriteModel.Reduce()
@@ -2221,6 +2233,8 @@ func (wm *IDPTypeWriteModel) Query() *eventstore.SearchQueryBuilder {
 			instance.OIDCIDPMigratedGoogleEventType,
 			instance.ZitadelIDPAddedEventType,
 			instance.IDPRemovedEventType,
+			instance.YandexIDPAddedEventType,
+			instance.VKIDIDPAddedEventType,
 		).
 		EventData(map[string]interface{}{"id": wm.ID}).
 		Or().
@@ -2242,6 +2256,8 @@ func (wm *IDPTypeWriteModel) Query() *eventstore.SearchQueryBuilder {
 			org.OIDCIDPMigratedGoogleEventType,
 			org.ZitadelIDPAddedEventType,
 			org.IDPRemovedEventType,
+			org.YandexIDPAddedEventType,
+			org.VKIDIDPAddedEventType,
 		).
 		EventData(map[string]interface{}{"id": wm.ID}).
 		Or(). // old events
@@ -2319,6 +2335,10 @@ func NewAllIDPWriteModel(resourceOwner string, instanceBool bool, id string, idp
 			writeModel.model = NewInstanceZitadelIDPWriteModel(resourceOwner, id)
 		case domain.IDPTypeSAML:
 			writeModel.samlModel = NewSAMLInstanceIDPWriteModel(resourceOwner, id)
+		case domain.IDPTypeYandex:
+			writeModel.model = NewYandexInstanceIDPWriteModel(resourceOwner, id)
+		case domain.IDPTypeVKID:
+			writeModel.model = NewVKIDInstanceIDPWriteModel(resourceOwner, id)
 		case domain.IDPTypeUnspecified:
 			fallthrough
 		default:
@@ -2352,6 +2372,10 @@ func NewAllIDPWriteModel(resourceOwner string, instanceBool bool, id string, idp
 			writeModel.model = NewZitadelOrgIDPWriteModel(resourceOwner, id)
 		case domain.IDPTypeSAML:
 			writeModel.samlModel = NewSAMLOrgIDPWriteModel(resourceOwner, id)
+		case domain.IDPTypeYandex:
+			writeModel.model = NewYandexOrgIDPWriteModel(resourceOwner, id)
+		case domain.IDPTypeVKID:
+			writeModel.model = NewVKIDOrgIDPWriteModel(resourceOwner, id)
 		case domain.IDPTypeUnspecified:
 			fallthrough
 		default:

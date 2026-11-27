@@ -1006,6 +1006,10 @@ func (wm *InstanceIDPRemoveWriteModel) AppendEvents(events ...eventstore.Event) 
 			wm.IDPRemoveWriteModel.AppendEvents(&e.IDPConfigRemovedEvent)
 		case *instance.ZitadelIDPAddedEvent:
 			wm.IDPRemoveWriteModel.AppendEvents(&e.ZitadelIDPAddedEvent)
+		case *instance.YandexIDPAddedEvent:
+			wm.IDPRemoveWriteModel.AppendEvents(&e.YandexIDPAddedEvent)
+		case *instance.VKIDIDPAddedEvent:
+			wm.IDPRemoveWriteModel.AppendEvents(&e.VKIDIDPAddedEvent)
 		default:
 			wm.IDPRemoveWriteModel.AppendEvents(e)
 		}
@@ -1033,6 +1037,8 @@ func (wm *InstanceIDPRemoveWriteModel) Query() *eventstore.SearchQueryBuilder {
 			instance.SAMLIDPAddedEventType,
 			instance.ZitadelIDPAddedEventType,
 			instance.IDPRemovedEventType,
+			instance.YandexIDPAddedEventType,
+			instance.VKIDIDPAddedEventType,
 		).
 		EventData(map[string]interface{}{"id": wm.ID}).
 		Or(). // old events
