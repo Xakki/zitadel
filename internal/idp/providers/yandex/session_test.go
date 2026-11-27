@@ -85,7 +85,7 @@ func TestSession_FetchUser(t *testing.T) {
 	require.Len(t, requests, 2)
 
 	assert.Equal(t, http.MethodPost, requests[0].method)
-	assert.Equal(t, "https://oauth.yandex.com/token", requests[0].originalURL)
+	assert.Equal(t, "https://oauth.yandex.ru/token", requests[0].originalURL)
 	form, err := url.ParseQuery(requests[0].body)
 	require.NoError(t, err)
 	assert.Equal(t, url.Values{

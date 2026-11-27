@@ -20,8 +20,8 @@ import (
 )
 
 const (
-	authURL  = "https://oauth.yandex.com/authorize"
-	tokenURL = "https://oauth.yandex.com/token"
+	authURL  = "https://oauth.yandex.ru/authorize"
+	tokenURL = "https://oauth.yandex.ru/token"
 	userURL  = "https://login.yandex.ru/info?format=json"
 	name     = "Yandex"
 )

@@ -416,13 +416,13 @@ func Test_handleCallback_providerErrorsCarryNoSecrets(t *testing.T) {
 		},
 		{
 			name: "yandex: token endpoint", provider: domain.IDPTypeYandex, wantError: "EXTIDP-Yt4kN7", wantCalls: 1,
-			responses: map[string]fakeResponse{"oauth.yandex.com/token": {status: http.StatusBadRequest, body: echoError}},
+			responses: map[string]fakeResponse{"oauth.yandex.ru/token": {status: http.StatusBadRequest, body: echoError}},
 		},
 		{
 			name: "yandex: user info endpoint", provider: domain.IDPTypeYandex, wantError: "EXTIDP-Yu7pS3", wantCalls: 2,
 			responses: map[string]fakeResponse{
-				"oauth.yandex.com/token": {status: http.StatusOK, body: tokenResponse},
-				"login.yandex.ru/info":   {status: http.StatusUnauthorized, body: echoError},
+				"oauth.yandex.ru/token": {status: http.StatusOK, body: tokenResponse},
+				"login.yandex.ru/info":  {status: http.StatusUnauthorized, body: echoError},
 			},
 		},
 	}
@@ -466,8 +466,8 @@ func Test_callbackSteps_success(t *testing.T) {
 		{
 			provider: domain.IDPTypeYandex,
 			responses: map[string]fakeResponse{
-				"oauth.yandex.com/token": {status: http.StatusOK, body: tokenResponse},
-				"login.yandex.ru/info":   {status: http.StatusOK, body: `{"id":"1000034426","login":"ivan","default_email":"ivan@yandex.ru"}`},
+				"oauth.yandex.ru/token": {status: http.StatusOK, body: tokenResponse},
+				"login.yandex.ru/info":  {status: http.StatusOK, body: `{"id":"1000034426","login":"ivan","default_email":"ivan@yandex.ru"}`},
 			},
 			wantUserID:   "1000034426",
 			wantVerified: true,

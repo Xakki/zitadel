@@ -70,6 +70,8 @@ func TestExtIDPRelationalReducers(t *testing.T) {
 	type aggregateEvents struct {
 		name          string
 		orgID         *string
+		oauthAdded    func(id string) eventstore.Event
+		migrated      func(id string) eventstore.Event
 		yandexAdded   func(id string) eventstore.Event
 		yandexChanged func(t *testing.T, id string, changes []idp.YandexIDPChanges) eventstore.Event
 		vkidAdded     func(id string, serviceToken *crypto.CryptoValue) eventstore.Event
@@ -79,6 +81,14 @@ func TestExtIDPRelationalReducers(t *testing.T) {
 	for _, events := range []aggregateEvents{
 		{
 			name: "instance",
+			oauthAdded: func(id string) eventstore.Event {
+				return instance.NewOAuthIDPAddedEvent(ctx, instanceAgg, id, "OAuth instance", "client", secret("s1"),
+					"https://oauth.yandex.ru/authorize", "https://oauth.yandex.ru/token", "https://login.yandex.ru/info", "id",
+					[]string{"login:email"}, false, idp.Options{IsLinkingAllowed: true})
+			},
+			migrated: func(id string) eventstore.Event {
+				return instance.NewOAuthIDPMigratedYandexEvent(ctx, instanceAgg, id, "migrated instance", "client", secret("s1"), []string{"login:email"}, options)
+			},
 			yandexAdded: func(id string) eventstore.Event {
 				return instance.NewYandexIDPAddedEvent(ctx, instanceAgg, id, "Yandex instance", "client", secret("s1"), []string{"login:email"}, options)
 			},
@@ -102,6 +112,14 @@ func TestExtIDPRelationalReducers(t *testing.T) {
 		{
 			name:  "org",
 			orgID: &orgID,
+			oauthAdded: func(id string) eventstore.Event {
+				return org.NewOAuthIDPAddedEvent(ctx, orgAgg, id, "OAuth org", "client", secret("s1"),
+					"https://oauth.yandex.ru/authorize", "https://oauth.yandex.ru/token", "https://login.yandex.ru/info", "id",
+					[]string{"login:email"}, false, idp.Options{IsLinkingAllowed: true})
+			},
+			migrated: func(id string) eventstore.Event {
+				return org.NewOAuthIDPMigratedYandexEvent(ctx, orgAgg, id, "migrated org", "client", secret("s1"), []string{"login:email"}, options)
+			},
 			yandexAdded: func(id string) eventstore.Event {
 				return org.NewYandexIDPAddedEvent(ctx, orgAgg, id, "Yandex org", "client", secret("s1"), []string{"login:email"}, options)
 			},
@@ -160,6 +178,39 @@ func TestExtIDPRelationalReducers(t *testing.T) {
 			require.True(t, callReduce(t, rawTx, handler, events.removed(id)))
 			_, err := repo.Get(ctx, tx, database.WithCondition(repo.PrimaryKeyCondition(instanceID, id)))
 			assert.ErrorIs(t, err, new(database.NoRowFoundError))
+		})
+
+		t.Run(events.name+" migration of a generic OAuth provider", func(t *testing.T) {
+			id := gofakeit.UUID()
+			require.True(t, callReduce(t, rawTx, handler, events.oauthAdded(id)))
+			before := get(t, id)
+			require.NotNil(t, before.Type)
+			assert.Equal(t, domain.IDPTypeOAuth, *before.Type)
+
+			require.True(t, callReduce(t, rawTx, handler, events.migrated(id)))
+			stored := get(t, id)
+			assert.Equal(t, events.orgID, stored.OrgID)
+			require.NotNil(t, stored.Type)
+			assert.Equal(t, domain.IDPTypeYandex, *stored.Type)
+			assert.Equal(t, "migrated "+events.name, stored.Name)
+			assert.Equal(t, before.CreatedAt, stored.CreatedAt)
+			assert.True(t, stored.AllowCreation)
+			assert.True(t, stored.AllowAutoCreation)
+			assert.False(t, stored.AllowLinking)
+			require.NotNil(t, stored.AutoLinkingField)
+			assert.Equal(t, domain.IDPAutoLinkingFieldEmail, *stored.AutoLinkingField)
+			assertPayload(t, stored, domain.Yandex{ClientID: "client", ClientSecret: secret("s1"), Scopes: []string{"login:email"}})
+
+			// the changes of a Yandex ID provider apply to the migrated one
+			require.True(t, callReduce(t, rawTx, handler, events.yandexChanged(t, id, []idp.YandexIDPChanges{idp.ChangeYandexClientID("client-2")})))
+			assertPayload(t, get(t, id), domain.Yandex{ClientID: "client-2", ClientSecret: secret("s1"), Scopes: []string{"login:email"}})
+
+			// a provider which has no row stays without one
+			missing := gofakeit.UUID()
+			require.True(t, callReduce(t, rawTx, handler, events.migrated(missing)))
+			_, err := repo.Get(ctx, tx, database.WithCondition(repo.PrimaryKeyCondition(instanceID, missing)))
+			assert.ErrorIs(t, err, new(database.NoRowFoundError))
+			require.True(t, callReduce(t, rawTx, handler, events.removed(id)))
 		})
 
 		t.Run(events.name+" vkid", func(t *testing.T) {

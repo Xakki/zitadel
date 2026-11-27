@@ -162,3 +162,38 @@ func Test_extProviderToCommand(t *testing.T) {
 		})
 	}
 }
+
+func TestMigrateYandexProviderToCommand(t *testing.T) {
+	// a migration without template keeps every value of the migrated provider
+	assert.Equal(t, command.YandexProviderMigration{}, MigrateYandexProviderToCommand(nil))
+	assert.Equal(t, command.YandexProviderMigration{}, MigrateYandexProviderToCommand(&extidp.AddYandexProviderRequest{}))
+
+	// set options replace the stored ones, even if all of them are unset
+	assert.Equal(t, command.YandexProviderMigration{IDPOptions: &idp.Options{}},
+		MigrateYandexProviderToCommand(&extidp.AddYandexProviderRequest{ProviderOptions: &idp_pb.Options{}}))
+
+	assert.Equal(t,
+		command.YandexProviderMigration{
+			Name:         "name",
+			ClientID:     "client",
+			ClientSecret: "secret",
+			Scopes:       []string{"login:email"},
+			IDPOptions: &idp.Options{
+				IsAutoCreation:      true,
+				AutoLinkingOption:   domain.AutoLinkingOptionEmail,
+				AssumeEmailVerified: true,
+			},
+		},
+		MigrateYandexProviderToCommand(&extidp.AddYandexProviderRequest{
+			Name:         "name",
+			ClientId:     "client",
+			ClientSecret: "secret",
+			Scopes:       []string{"login:email"},
+			ProviderOptions: &idp_pb.Options{
+				IsAutoCreation:      true,
+				AutoLinking:         idp_pb.AutoLinkingOption_AUTO_LINKING_OPTION_EMAIL,
+				AssumeEmailVerified: true,
+			},
+		}),
+	)
+}

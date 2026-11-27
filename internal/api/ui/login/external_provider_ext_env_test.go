@@ -320,7 +320,7 @@ func (i *extIDPs) RoundTrip(req *http.Request) (*http.Response, error) {
 	}, " ")
 
 	switch endpoint {
-	case "id.vk.ru/oauth2/auth", "oauth.yandex.com/token", "oauth.example.com/token":
+	case "id.vk.ru/oauth2/auth", "oauth.yandex.ru/token", "oauth.example.com/token":
 		if i.failToken {
 			return extJSONResponse(http.StatusBadRequest, map[string]any{"error": "invalid_grant", "error_description": echo})
 		}

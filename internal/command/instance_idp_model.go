@@ -34,6 +34,8 @@ func (wm *InstanceOAuthIDPWriteModel) AppendEvents(events ...eventstore.Event) {
 			wm.OAuthIDPWriteModel.AppendEvents(&e.OAuthIDPAddedEvent)
 		case *instance.OAuthIDPChangedEvent:
 			wm.OAuthIDPWriteModel.AppendEvents(&e.OAuthIDPChangedEvent)
+		case *instance.OAuthIDPMigratedYandexEvent:
+			wm.OAuthIDPWriteModel.AppendEvents(&e.OAuthIDPMigratedYandexEvent)
 		case *instance.IDPRemovedEvent:
 			wm.OAuthIDPWriteModel.AppendEvents(&e.RemovedEvent)
 		}
@@ -49,6 +51,7 @@ func (wm *InstanceOAuthIDPWriteModel) Query() *eventstore.SearchQueryBuilder {
 		EventTypes(
 			instance.OAuthIDPAddedEventType,
 			instance.OAuthIDPChangedEventType,
+			instance.OAuthIDPMigratedYandexEventType,
 			instance.IDPRemovedEventType,
 		).
 		EventData(map[string]interface{}{"id": wm.ID}).

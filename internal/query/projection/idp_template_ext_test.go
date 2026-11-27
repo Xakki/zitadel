@@ -24,6 +24,10 @@ const (
 	extIDPTemplateTouchStmt  = "UPDATE projections.idp_templates6 SET (change_date, sequence) = ($1, $2) WHERE (id = $3) AND (instance_id = $4)"
 	extIDPTemplateRemoveStmt = "DELETE FROM projections.idp_templates6 WHERE (id = $1) AND (instance_id = $2)"
 
+	extIDPTemplateMigrateStmt = "UPDATE projections.idp_templates6 SET (change_date, sequence, name, type, is_creation_allowed, is_linking_allowed, is_auto_creation, is_auto_update, auto_linking, assume_email_verified, icon)" +
+		" = ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) WHERE (id = $12) AND (instance_id = $13)"
+	extIDPTemplateDropOAuthStmt = "DELETE FROM projections.idp_templates6_oauth2 WHERE (idp_id = $1) AND (instance_id = $2)"
+
 	extSecretEventJSON  = `{"cryptoType": 0, "algorithm": "RSA-265", "keyId": "key-id", "crypted": "c2VjcmV0"}`
 	extSecretStoredJSON = `{"CryptoType":0,"Algorithm":"RSA-265","KeyID":"key-id","Crypted":"c2VjcmV0"}`
 
@@ -98,6 +102,39 @@ func extChangedAllExecutions(configStmt, config string) []execution {
 		{
 			expectedStmt: configStmt,
 			expectedArgs: []interface{}{[]byte(config), "idp-id", "instance-id"},
+		},
+	}
+}
+
+// extMigratedExecutions expects the same ID to become a Yandex ID provider without icon,
+// with the row of the generic OAuth sub table replaced by one of the shared sub table.
+func extMigratedExecutions(config string) []execution {
+	return []execution{
+		{
+			expectedStmt: extIDPTemplateMigrateStmt,
+			expectedArgs: []interface{}{
+				anyArg{},
+				uint64(15),
+				"Yandex",
+				domain.IDPTypeYandex,
+				true,
+				true,
+				true,
+				true,
+				domain.AutoLinkingOptionUsername,
+				true,
+				nil,
+				"idp-id",
+				"instance-id",
+			},
+		},
+		{
+			expectedStmt: extIDPTemplateDropOAuthStmt,
+			expectedArgs: []interface{}{"idp-id", "instance-id"},
+		},
+		{
+			expectedStmt: extIDPTemplateInsertStmt,
+			expectedArgs: []interface{}{"idp-id", "instance-id", []byte(config)},
 		},
 	}
 }
@@ -248,6 +285,19 @@ func TestIDPTemplateProjection_reducesExt(t *testing.T) {
 				expectedArgs: []interface{}{[]byte(`{"serviceToken":` + extSecretStoredJSON + `}`), "idp-id", "instance-id"},
 			}),
 		},
+		// the migration of a generic OAuth provider, its payload is the one of an added Yandex ID provider
+		{
+			name:   "instance generic oauth migrated to yandex",
+			event:  getEvent(testEvent(instance.OAuthIDPMigratedYandexEventType, instance.AggregateType, yandexAdded), instance.OAuthIDPMigratedYandexEventMapper),
+			reduce: p.reduceOAuthIDPMigratedYandex,
+			want:   extWant("instance", extMigratedExecutions(yandexAddedConfig)...),
+		},
+		{
+			name:   "org generic oauth migrated to yandex",
+			event:  getEvent(testEvent(org.OAuthIDPMigratedYandexEventType, org.AggregateType, yandexAdded), org.OAuthIDPMigratedYandexEventMapper),
+			reduce: p.reduceOAuthIDPMigratedYandex,
+			want:   extWant("org", extMigratedExecutions(yandexAddedConfig)...),
+		},
 		// removal uses the generic reducer, the foreign key cascades to the sub table
 		{
 			name:   "instance removal",
@@ -290,6 +340,8 @@ func TestIDPTemplateProjection_reducesExtWrongEvent(t *testing.T) {
 		"relational yandex changed": relational.reduceYandexIDPChanged,
 		"relational vkid added":     relational.reduceVKIDIDPAdded,
 		"relational vkid changed":   relational.reduceVKIDIDPChanged,
+		"oauth migrated":            p.reduceOAuthIDPMigratedYandex,
+		"relational oauth migrated": relational.reduceOAuthIDPMigratedYandex,
 	} {
 		t.Run(name, func(t *testing.T) {
 			event := getEvent(testEvent(instance.GoogleIDPAddedEventType, instance.AggregateType, []byte(`{"id": "idp-id"}`)), instance.GoogleIDPAddedEventMapper)(t)
@@ -308,12 +360,14 @@ func TestProjection_ExtReducersRegistered(t *testing.T) {
 			instance.YandexIDPChangedEventType,
 			instance.VKIDIDPAddedEventType,
 			instance.VKIDIDPChangedEventType,
+			instance.OAuthIDPMigratedYandexEventType,
 		},
 		org.AggregateType: {
 			org.YandexIDPAddedEventType,
 			org.YandexIDPChangedEventType,
 			org.VKIDIDPAddedEventType,
 			org.VKIDIDPChangedEventType,
+			org.OAuthIDPMigratedYandexEventType,
 		},
 	}
 	upstreamEvents := map[eventstore.AggregateType][]eventstore.EventType{

@@ -12,8 +12,6 @@ import (
 // RPCs of the fork identity providers on organization level. Like the RPCs of the Google provider,
 // they are protected by the permission "org.idp.write" of their auth option
 // and act on the organization of the request context.
-//
-// MigrateGenericOAuthProvider is not implemented yet and answered by the embedded unimplemented server.
 
 func (s *Server) AddYandexProvider(ctx context.Context, req *extidp.AddYandexProviderRequest) (*extidp.AddYandexProviderResponse, error) {
 	id, details, err := s.command.AddOrgYandexProvider(ctx, authz.GetCtxData(ctx).OrgID, idp_grpc.AddYandexProviderToCommand(req))
@@ -53,6 +51,19 @@ func (s *Server) UpdateVKIDProvider(ctx context.Context, req *extidp.UpdateVKIDP
 		return nil, err
 	}
 	return &extidp.UpdateVKIDProviderResponse{
+		Details: object_pb.DomainToChangeDetailsPb(details),
+	}, nil
+}
+
+// MigrateGenericOAuthProvider migrates a generic OAuth provider to a Yandex ID provider.
+// It is protected like the migration of a generic OIDC provider. A request without template migrates
+// with all values of the migrated provider, like an empty template.
+func (s *Server) MigrateGenericOAuthProvider(ctx context.Context, req *extidp.MigrateGenericOAuthProviderRequest) (*extidp.MigrateGenericOAuthProviderResponse, error) {
+	details, err := s.command.MigrateOrgGenericOAuthToYandexProvider(ctx, authz.GetCtxData(ctx).OrgID, req.GetId(), idp_grpc.MigrateYandexProviderToCommand(req.GetYandex()))
+	if err != nil {
+		return nil, err
+	}
+	return &extidp.MigrateGenericOAuthProviderResponse{
 		Details: object_pb.DomainToChangeDetailsPb(details),
 	}, nil
 }

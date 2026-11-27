@@ -61,6 +61,8 @@ func (wm *OAuthIDPWriteModel) Reduce() error {
 			wm.reduceAddedEvent(e)
 		case *idp.OAuthIDPChangedEvent:
 			wm.reduceChangedEvent(e)
+		case *idp.OAuthIDPMigratedYandexEvent:
+			wm.State = domain.IDPStateMigrated
 		case *idp.RemovedEvent:
 			wm.State = domain.IDPStateRemoved
 		}
@@ -2148,6 +2150,10 @@ func (wm *IDPTypeWriteModel) Reduce() error {
 			wm.reduceChanged(e.ID, domain.IDPTypeGoogle)
 		case *org.OIDCIDPMigratedGoogleEvent:
 			wm.reduceChanged(e.ID, domain.IDPTypeGoogle)
+		case *instance.OAuthIDPMigratedYandexEvent:
+			wm.reduceChanged(e.ID, domain.IDPTypeYandex)
+		case *org.OAuthIDPMigratedYandexEvent:
+			wm.reduceChanged(e.ID, domain.IDPTypeYandex)
 		case *instance.IDPRemovedEvent:
 			wm.reduceRemoved(e.ID)
 		case *org.IDPRemovedEvent:
@@ -2235,6 +2241,7 @@ func (wm *IDPTypeWriteModel) Query() *eventstore.SearchQueryBuilder {
 			instance.IDPRemovedEventType,
 			instance.YandexIDPAddedEventType,
 			instance.VKIDIDPAddedEventType,
+			instance.OAuthIDPMigratedYandexEventType,
 		).
 		EventData(map[string]interface{}{"id": wm.ID}).
 		Or().
@@ -2258,6 +2265,7 @@ func (wm *IDPTypeWriteModel) Query() *eventstore.SearchQueryBuilder {
 			org.IDPRemovedEventType,
 			org.YandexIDPAddedEventType,
 			org.VKIDIDPAddedEventType,
+			org.OAuthIDPMigratedYandexEventType,
 		).
 		EventData(map[string]interface{}{"id": wm.ID}).
 		Or(). // old events

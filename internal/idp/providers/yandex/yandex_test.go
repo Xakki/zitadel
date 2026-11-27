@@ -72,7 +72,7 @@ func TestProvider_BeginAuth(t *testing.T) {
 			assert.Len(t, verifier, 43)
 
 			authURL := authURLOf(t, session)
-			assert.Equal(t, "https://oauth.yandex.com/authorize", authURL.Scheme+"://"+authURL.Host+authURL.Path)
+			assert.Equal(t, "https://oauth.yandex.ru/authorize", authURL.Scheme+"://"+authURL.Host+authURL.Path)
 
 			want := url.Values{
 				"client_id":             {"clientID"},

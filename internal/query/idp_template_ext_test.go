@@ -214,6 +214,20 @@ func Test_scanExtTemplate_upstreamTypes(t *testing.T) {
 	}
 }
 
+// The sub table row which the projection writes for a migrated generic OAuth provider,
+// see the expected statements of its reducer test, is read as Yandex ID provider.
+func Test_scanExtTemplate_migratedYandex(t *testing.T) {
+	template := &IDPTemplate{ID: "idp-id", Type: domain.IDPTypeYandex}
+	require.NoError(t, scanExtTemplate(template, []byte(`{"clientId":"client-id","clientSecret":{"CryptoType":0,"Algorithm":"RSA-265","KeyID":"key-id","Crypted":"c2VjcmV0"},"scopes":["login:email"]}`)))
+	assert.Equal(t, &YandexIDPTemplate{
+		IDPID:        "idp-id",
+		ClientID:     "client-id",
+		ClientSecret: &crypto.CryptoValue{CryptoType: crypto.TypeEncryption, Algorithm: "RSA-265", KeyID: "key-id", Crypted: []byte("secret")},
+		Scopes:       database.TextArray[string]{"login:email"},
+	}, template.YandexIDPTemplate)
+	assert.Nil(t, template.OAuthIDPTemplate)
+}
+
 // The projection writes the payloads of the backend, which the query reads.
 func Test_scanExtTemplate_payloads(t *testing.T) {
 	secret := &crypto.CryptoValue{CryptoType: crypto.TypeEncryption, Algorithm: "alg", KeyID: "key", Crypted: []byte("encrypted")}

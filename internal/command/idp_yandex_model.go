@@ -36,6 +36,8 @@ func (wm *YandexIDPWriteModel) Reduce() error {
 			wm.reduceAddedEvent(e)
 		case *idp.YandexIDPChangedEvent:
 			wm.reduceChangedEvent(e)
+		case *idp.OAuthIDPMigratedYandexEvent:
+			wm.reduceAddedEvent(&e.YandexIDPAddedEvent)
 		case *idp.RemovedEvent:
 			wm.State = domain.IDPStateRemoved
 		}

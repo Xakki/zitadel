@@ -17,7 +17,8 @@ type YandexIDPAddedEvent struct {
 	ClientSecret *crypto.CryptoValue `json:"clientSecret"`
 	Scopes       []string            `json:"scopes,omitempty"`
 	// LegacyIDAttribute is the user info attribute which a migrated generic OAuth provider used as user ID.
-	// It is part of the payload contract only: adding a provider never sets it.
+	// It is part of the payload contract only: adding a provider never sets it, and only providers
+	// with the user ID attribute of Yandex ID can be migrated.
 	LegacyIDAttribute string `json:"legacyIdAttribute,omitempty"`
 	Options
 }

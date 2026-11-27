@@ -174,7 +174,7 @@ func TestServer_StartIdentityProviderIntent_extProviders(t *testing.T) {
 		{
 			name:     "yandex",
 			added:    yandexAddedEvent,
-			wantHost: "oauth.yandex.com",
+			wantHost: "oauth.yandex.ru",
 			wantState: func(t *testing.T, state string, params map[string]any) {
 				assert.Regexp(t, `^[0-9]+$`, state)
 				assert.NotContains(t, params, vkid.StateHashParam)

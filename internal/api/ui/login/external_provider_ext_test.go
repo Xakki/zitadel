@@ -61,7 +61,7 @@ func TestExtProvider(t *testing.T) {
 		assert.Equal(t, extSecretClient, config.ClientSecret, "the secret must be decrypted")
 
 		got := authURL(t, provider)
-		assert.Equal(t, "oauth.yandex.com", got.Host)
+		assert.Equal(t, "oauth.yandex.ru", got.Host)
 		assert.Equal(t, "yandex-client", got.Query().Get("client_id"))
 		assert.Equal(t, redirectURI, got.Query().Get("redirect_uri"))
 		assert.Equal(t, strings.Join(yandex.DefaultScopes(), " "), got.Query().Get("scope"))
@@ -171,7 +171,7 @@ func TestExtSignInYandex(t *testing.T) {
 	assert.Equal(t, arguments, env.repo.requests[extAuthReqID].SelectedIDPConfigArgs, "the arguments must not be changed")
 
 	require.Len(t, env.idps.requests, 2)
-	assert.Equal(t, "oauth.yandex.com/token", env.idps.requests[0].url)
+	assert.Equal(t, "oauth.yandex.ru/token", env.idps.requests[0].url)
 	assert.Equal(t, extSecretCode, env.idps.requests[0].form.Get("code"))
 	assert.Equal(t, verifier, env.idps.requests[0].form.Get("code_verifier"))
 	assert.Equal(t, "Bearer "+extSecretAccessToken, env.idps.requests[1].authorization)

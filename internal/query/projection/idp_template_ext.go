@@ -84,6 +84,10 @@ func (p *idpTemplateProjection) extReducers() []handler.AggregateReducer {
 					Event:  instance.VKIDIDPChangedEventType,
 					Reduce: p.reduceVKIDIDPChanged,
 				},
+				{
+					Event:  instance.OAuthIDPMigratedYandexEventType,
+					Reduce: p.reduceOAuthIDPMigratedYandex,
+				},
 			},
 		},
 		{
@@ -104,6 +108,10 @@ func (p *idpTemplateProjection) extReducers() []handler.AggregateReducer {
 				{
 					Event:  org.VKIDIDPChangedEventType,
 					Reduce: p.reduceVKIDIDPChanged,
+				},
+				{
+					Event:  org.OAuthIDPMigratedYandexEventType,
+					Reduce: p.reduceOAuthIDPMigratedYandex,
 				},
 			},
 		},
@@ -169,6 +177,65 @@ func (p *idpTemplateProjection) reduceVKIDIDPAdded(event eventstore.Event) (*han
 			ServiceToken: idpEvent.ServiceToken,
 			Scopes:       idpEvent.Scopes,
 		},
+	), nil
+}
+
+// reduceOAuthIDPMigratedYandex turns the row of a generic OAuth provider into a Yandex ID one:
+// the main row keeps its ID, creation date, owner and state, the sub table row of the generic provider
+// is replaced by one of the shared sub table. The icon of the generic provider is removed,
+// as the Yandex ID provider has none.
+func (p *idpTemplateProjection) reduceOAuthIDPMigratedYandex(event eventstore.Event) (*handler.Statement, error) {
+	var idpEvent idp.OAuthIDPMigratedYandexEvent
+	switch e := event.(type) {
+	case *instance.OAuthIDPMigratedYandexEvent:
+		idpEvent = e.OAuthIDPMigratedYandexEvent
+	case *org.OAuthIDPMigratedYandexEvent:
+		idpEvent = e.OAuthIDPMigratedYandexEvent
+	default:
+		return nil, zerrors.ThrowInvalidArgumentf(nil, "EXTIDP-Pm3xT5", "reduce.wrong.event.type %v", []eventstore.EventType{instance.OAuthIDPMigratedYandexEventType, org.OAuthIDPMigratedYandexEventType})
+	}
+
+	return handler.NewMultiStatement(
+		&idpEvent,
+		handler.AddUpdateStatement(
+			[]handler.Column{
+				handler.NewCol(IDPTemplateChangeDateCol, idpEvent.CreatedAt()),
+				handler.NewCol(IDPTemplateSequenceCol, idpEvent.Sequence()),
+				handler.NewCol(IDPTemplateNameCol, idpEvent.Name),
+				handler.NewCol(IDPTemplateTypeCol, domain.IDPTypeYandex),
+				handler.NewCol(IDPTemplateIsCreationAllowedCol, idpEvent.IsCreationAllowed),
+				handler.NewCol(IDPTemplateIsLinkingAllowedCol, idpEvent.IsLinkingAllowed),
+				handler.NewCol(IDPTemplateIsAutoCreationCol, idpEvent.IsAutoCreation),
+				handler.NewCol(IDPTemplateIsAutoUpdateCol, idpEvent.IsAutoUpdate),
+				handler.NewCol(IDPTemplateAutoLinkingCol, idpEvent.AutoLinkingOption),
+				handler.NewCol(IDPTemplateAssumeEmailVerifiedCol, idpEvent.AssumeEmailVerified),
+				handler.NewCol(IDPTemplateIconCol, idpIcon("")),
+			},
+			[]handler.Condition{
+				handler.NewCond(IDPTemplateIDCol, idpEvent.ID),
+				handler.NewCond(IDPTemplateInstanceIDCol, idpEvent.Aggregate().InstanceID),
+			},
+		),
+		handler.AddDeleteStatement(
+			[]handler.Condition{
+				handler.NewCond(OAuthIDCol, idpEvent.ID),
+				handler.NewCond(OAuthInstanceIDCol, idpEvent.Aggregate().InstanceID),
+			},
+			handler.WithTableSuffix(IDPTemplateOAuthSuffix),
+		),
+		handler.AddCreateStatement(
+			[]handler.Column{
+				handler.NewCol(IDPTemplateExtIDCol, idpEvent.ID),
+				handler.NewCol(IDPTemplateExtInstanceIDCol, idpEvent.Aggregate().InstanceID),
+				handler.NewJSONCol(IDPTemplateExtConfigCol, v3_domain.Yandex{
+					ClientID:          idpEvent.ClientID,
+					ClientSecret:      idpEvent.ClientSecret,
+					Scopes:            idpEvent.Scopes,
+					LegacyIDAttribute: idpEvent.LegacyIDAttribute,
+				}),
+			},
+			handler.WithTableSuffix(IDPTemplateExtSuffix),
+		),
 	), nil
 }
 

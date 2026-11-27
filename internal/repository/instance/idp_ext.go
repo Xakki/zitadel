@@ -15,6 +15,8 @@ const (
 	YandexIDPChangedEventType eventstore.EventType = "instance.idp.ext.yandex.changed"
 	VKIDIDPAddedEventType     eventstore.EventType = "instance.idp.ext.vkid.added"
 	VKIDIDPChangedEventType   eventstore.EventType = "instance.idp.ext.vkid.changed"
+	// OAuthIDPMigratedYandexEventType turns a generic OAuth provider into a Yandex ID one, keeping its ID.
+	OAuthIDPMigratedYandexEventType eventstore.EventType = "instance.idp.ext.oauth.migrated.yandex"
 )
 
 func init() {
@@ -22,6 +24,7 @@ func init() {
 	eventstore.RegisterFilterEventMapper(AggregateType, YandexIDPChangedEventType, YandexIDPChangedEventMapper)
 	eventstore.RegisterFilterEventMapper(AggregateType, VKIDIDPAddedEventType, VKIDIDPAddedEventMapper)
 	eventstore.RegisterFilterEventMapper(AggregateType, VKIDIDPChangedEventType, VKIDIDPChangedEventMapper)
+	eventstore.RegisterFilterEventMapper(AggregateType, OAuthIDPMigratedYandexEventType, OAuthIDPMigratedYandexEventMapper)
 }
 
 type YandexIDPAddedEvent struct {
@@ -170,4 +173,44 @@ func VKIDIDPChangedEventMapper(event eventstore.Event) (eventstore.Event, error)
 	}
 
 	return &VKIDIDPChangedEvent{VKIDIDPChangedEvent: *e.(*idp.VKIDIDPChangedEvent)}, nil
+}
+
+type OAuthIDPMigratedYandexEvent struct {
+	idp.OAuthIDPMigratedYandexEvent
+}
+
+func NewOAuthIDPMigratedYandexEvent(
+	ctx context.Context,
+	aggregate *eventstore.Aggregate,
+	id,
+	name,
+	clientID string,
+	clientSecret *crypto.CryptoValue,
+	scopes []string,
+	options idp.Options,
+) *OAuthIDPMigratedYandexEvent {
+	return &OAuthIDPMigratedYandexEvent{
+		OAuthIDPMigratedYandexEvent: *idp.NewOAuthIDPMigratedYandexEvent(
+			eventstore.NewBaseEventForPush(
+				ctx,
+				aggregate,
+				OAuthIDPMigratedYandexEventType,
+			),
+			id,
+			name,
+			clientID,
+			clientSecret,
+			scopes,
+			options,
+		),
+	}
+}
+
+func OAuthIDPMigratedYandexEventMapper(event eventstore.Event) (eventstore.Event, error) {
+	e, err := idp.OAuthIDPMigratedYandexEventMapper(event)
+	if err != nil {
+		return nil, err
+	}
+
+	return &OAuthIDPMigratedYandexEvent{OAuthIDPMigratedYandexEvent: *e.(*idp.OAuthIDPMigratedYandexEvent)}, nil
 }

@@ -43,6 +43,10 @@ func (p *relationalTablesProjection) extReducers() []handler.AggregateReducer {
 					Event:  instance.VKIDIDPChangedEventType,
 					Reduce: p.reduceVKIDIDPChanged,
 				},
+				{
+					Event:  instance.OAuthIDPMigratedYandexEventType,
+					Reduce: p.reduceOAuthIDPMigratedYandex,
+				},
 			},
 		},
 		{
@@ -63,6 +67,10 @@ func (p *relationalTablesProjection) extReducers() []handler.AggregateReducer {
 				{
 					Event:  org.VKIDIDPChangedEventType,
 					Reduce: p.reduceVKIDIDPChanged,
+				},
+				{
+					Event:  org.OAuthIDPMigratedYandexEventType,
+					Reduce: p.reduceOAuthIDPMigratedYandex,
 				},
 			},
 		},
@@ -112,6 +120,55 @@ func (p *relationalTablesProjection) reduceVKIDIDPAdded(event eventstore.Event) 
 			Scopes:       idpEvent.Scopes,
 		},
 	)
+}
+
+// reduceOAuthIDPMigratedYandex changes the type and replaces the payload of the migrated provider.
+// A provider without a row stays without one.
+func (p *relationalTablesProjection) reduceOAuthIDPMigratedYandex(event eventstore.Event) (*handler.Statement, error) {
+	var orgID *string
+	var idpEvent idp.OAuthIDPMigratedYandexEvent
+	switch e := event.(type) {
+	case *instance.OAuthIDPMigratedYandexEvent:
+		idpEvent = e.OAuthIDPMigratedYandexEvent
+	case *org.OAuthIDPMigratedYandexEvent:
+		idpEvent = e.OAuthIDPMigratedYandexEvent
+		orgID = gu.Ptr(idpEvent.Aggregate().ResourceOwner)
+	default:
+		return nil, zerrors.ThrowInvalidArgumentf(nil, "EXTIDP-Rm2cV8", "reduce.wrong.event.type %v", []eventstore.EventType{instance.OAuthIDPMigratedYandexEventType, org.OAuthIDPMigratedYandexEventType})
+	}
+
+	payloadJSON, err := json.Marshal(domain.Yandex{
+		ClientID:          idpEvent.ClientID,
+		ClientSecret:      idpEvent.ClientSecret,
+		Scopes:            idpEvent.Scopes,
+		LegacyIDAttribute: idpEvent.LegacyIDAttribute,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return handler.NewStatement(event, func(ctx context.Context, ex handler.Executer, _ string) error {
+		tx, ok := ex.(*sql.Tx)
+		if !ok {
+			return zerrors.ThrowInvalidArgumentf(nil, "EXTIDP-Rt5jN1", "reduce.wrong.db.pool %T", ex)
+		}
+
+		repo := repository.IDProviderRepository()
+		changes := database.Changes{
+			repo.SetName(idpEvent.Name),
+			repo.SetType(domain.IDPTypeYandex),
+			repo.SetAllowCreation(idpEvent.IsCreationAllowed),
+			repo.SetAllowLinking(idpEvent.IsLinkingAllowed),
+			repo.SetAllowAutoCreation(idpEvent.IsAutoCreation),
+			repo.SetAllowAutoUpdate(idpEvent.IsAutoUpdate),
+			repo.SetAutoLinkingField(mapAutoLinkingField(idpEvent.AutoLinkingOption)),
+			repo.SetPayload(string(payloadJSON)),
+			repo.SetUpdatedAt(gu.Ptr(event.CreatedAt())),
+		}
+
+		_, err := repo.Update(ctx, v3_sql.SQLTx(tx), idpScopedCondition(repo, idpEvent.Aggregate().InstanceID, idpEvent.ID, orgID), changes...)
+		return err
+	}), nil
 }
 
 func reduceExtIDPRelationalAdded(

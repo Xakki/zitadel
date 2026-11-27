@@ -62,7 +62,7 @@ func TestYandexVKIDPermissions(t *testing.T) {
 		permission string
 		allowed    []string
 		denied     []string
-		rpcs       map[string]string // fork RPC to the Google RPC it must match
+		rpcs       map[string]string // fork RPC to the RPC of the Google provider it must match
 	}{
 		{
 			name:       "instance",
@@ -71,10 +71,11 @@ func TestYandexVKIDPermissions(t *testing.T) {
 			allowed:    []string{"IAM_OWNER"},
 			denied:     []string{"IAM_OWNER_VIEWER", "IAM_ORG_MANAGER", "IAM_USER_MANAGER", "ORG_OWNER", "ORG_SETTINGS_MANAGER"},
 			rpcs: map[string]string{
-				admin.AdminService_AddYandexProvider_FullMethodName:    admin.AdminService_AddGoogleProvider_FullMethodName,
-				admin.AdminService_UpdateYandexProvider_FullMethodName: admin.AdminService_UpdateGoogleProvider_FullMethodName,
-				admin.AdminService_AddVKIDProvider_FullMethodName:      admin.AdminService_AddGoogleProvider_FullMethodName,
-				admin.AdminService_UpdateVKIDProvider_FullMethodName:   admin.AdminService_UpdateGoogleProvider_FullMethodName,
+				admin.AdminService_AddYandexProvider_FullMethodName:           admin.AdminService_AddGoogleProvider_FullMethodName,
+				admin.AdminService_UpdateYandexProvider_FullMethodName:        admin.AdminService_UpdateGoogleProvider_FullMethodName,
+				admin.AdminService_AddVKIDProvider_FullMethodName:             admin.AdminService_AddGoogleProvider_FullMethodName,
+				admin.AdminService_UpdateVKIDProvider_FullMethodName:          admin.AdminService_UpdateGoogleProvider_FullMethodName,
+				admin.AdminService_MigrateGenericOAuthProvider_FullMethodName: admin.AdminService_MigrateGenericOIDCProvider_FullMethodName,
 			},
 		},
 		{
@@ -84,10 +85,11 @@ func TestYandexVKIDPermissions(t *testing.T) {
 			allowed:    []string{"ORG_OWNER", "IAM_OWNER"},
 			denied:     []string{"ORG_OWNER_VIEWER", "ORG_USER_MANAGER", "ORG_PROJECT_CREATOR", "IAM_OWNER_VIEWER"},
 			rpcs: map[string]string{
-				management.ManagementService_AddYandexProvider_FullMethodName:    management.ManagementService_AddGoogleProvider_FullMethodName,
-				management.ManagementService_UpdateYandexProvider_FullMethodName: management.ManagementService_UpdateGoogleProvider_FullMethodName,
-				management.ManagementService_AddVKIDProvider_FullMethodName:      management.ManagementService_AddGoogleProvider_FullMethodName,
-				management.ManagementService_UpdateVKIDProvider_FullMethodName:   management.ManagementService_UpdateGoogleProvider_FullMethodName,
+				management.ManagementService_AddYandexProvider_FullMethodName:           management.ManagementService_AddGoogleProvider_FullMethodName,
+				management.ManagementService_UpdateYandexProvider_FullMethodName:        management.ManagementService_UpdateGoogleProvider_FullMethodName,
+				management.ManagementService_AddVKIDProvider_FullMethodName:             management.ManagementService_AddGoogleProvider_FullMethodName,
+				management.ManagementService_UpdateVKIDProvider_FullMethodName:          management.ManagementService_UpdateGoogleProvider_FullMethodName,
+				management.ManagementService_MigrateGenericOAuthProvider_FullMethodName: management.ManagementService_MigrateGenericOIDCProvider_FullMethodName,
 			},
 		},
 	}

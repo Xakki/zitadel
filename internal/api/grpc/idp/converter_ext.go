@@ -53,6 +53,22 @@ func UpdateYandexProviderToCommand(req *extidp.UpdateYandexProviderRequest) comm
 	}
 }
 
+// MigrateYandexProviderToCommand converts the template of a migration, which may be nil.
+// Unset values are kept from the migrated provider. Provider options, if set, replace all of its options.
+func MigrateYandexProviderToCommand(req *extidp.AddYandexProviderRequest) command.YandexProviderMigration {
+	migration := command.YandexProviderMigration{
+		Name:         req.GetName(),
+		ClientID:     req.GetClientId(),
+		ClientSecret: req.GetClientSecret(),
+		Scopes:       req.GetScopes(),
+	}
+	if options := req.GetProviderOptions(); options != nil {
+		converted := OptionsToCommand(options)
+		migration.IDPOptions = &converted
+	}
+	return migration
+}
+
 func AddVKIDProviderToCommand(req *extidp.AddVKIDProviderRequest) command.VKIDProvider {
 	return command.VKIDProvider{
 		Name:         req.GetName(),
