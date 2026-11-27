@@ -167,6 +167,8 @@
     "signInWithGithub": "Aanmelden met GitHub",
     "signInWithGitlab": "Aanmelden met GitLab",
     "signInWithZitadel": "Aanmelden met Zitadel",
+    "signInWithYandex": "Sign in with Yandex ID",
+    "signInWithVKID": "VK ID",
     "loginError": {
       "title": "Inloggen mislukt",
       "description": "Er is een fout opgetreden tijdens het inloggen."

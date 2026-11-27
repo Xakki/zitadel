@@ -167,6 +167,8 @@
     "signInWithGithub": "Увійти через GitHub",
     "signInWithGitlab": "Увійти через GitLab",
     "signInWithZitadel": "Увійти через Zitadel",
+    "signInWithYandex": "Sign in with Yandex ID",
+    "signInWithVKID": "VK ID",
     "loginError": {
       "title": "Помилка входу",
       "description": "Сталася помилка під час спроби входу."

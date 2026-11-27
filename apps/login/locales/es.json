@@ -167,6 +167,8 @@
     "signInWithGithub": "Iniciar sesión con GitHub",
     "signInWithGitlab": "Iniciar sesión con GitLab",
     "signInWithZitadel": "Iniciar sesión con Zitadel",
+    "signInWithYandex": "Sign in with Yandex ID",
+    "signInWithVKID": "VK ID",
     "loginError": {
       "title": "Error de inicio de sesión",
       "description": "Ocurrió un error al intentar iniciar sesión."

@@ -167,6 +167,8 @@
     "signInWithGithub": "Entrar com GitHub",
     "signInWithGitlab": "Entrar com GitLab",
     "signInWithZitadel": "Entrar com Zitadel",
+    "signInWithYandex": "Sign in with Yandex ID",
+    "signInWithVKID": "VK ID",
     "loginError": {
       "title": "Falha no login",
       "description": "Ocorreu um erro ao tentar fazer login."

@@ -13,6 +13,8 @@ import { SignInWithGeneric } from "./idps/sign-in-with-generic";
 import { SignInWithGithub } from "./idps/sign-in-with-github";
 import { SignInWithGitlab } from "./idps/sign-in-with-gitlab";
 import { SignInWithGoogle } from "./idps/sign-in-with-google";
+import { SignInWithVKID } from "./idps/sign-in-with-vkid";
+import { SignInWithYandex } from "./idps/sign-in-with-yandex";
 import { SignInWithZitadel } from "./idps/sign-in-with-zitadel";
 import { Translated } from "./translated";
 
@@ -56,6 +58,8 @@ export function SignInWithIdp({
       [IdentityProviderType.LDAP]: SignInWithGeneric,
       [IdentityProviderType.JWT]: SignInWithGeneric,
       [IdentityProviderType.ZITADEL]: SignInWithZitadel,
+      [IdentityProviderType.YANDEX]: SignInWithYandex,
+      [IdentityProviderType.VKID]: SignInWithVKID,
     };
 
     const Component = components[type];

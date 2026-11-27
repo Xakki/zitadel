@@ -30,6 +30,10 @@ export function idpTypeToSlug(idpType: IdentityProviderType) {
       return "jwt";
     case IdentityProviderType.ZITADEL:
       return "zitadel";
+    case IdentityProviderType.YANDEX:
+      return "yandex";
+    case IdentityProviderType.VKID:
+      return "vkid";
     default:
       throw new Error("Unknown identity provider type");
   }
@@ -73,6 +77,12 @@ export function idpTypeToIdentityProviderType(idpType: IDPType): IdentityProvide
 
     case IDPType.IDP_TYPE_ZITADEL:
       return IdentityProviderType.ZITADEL;
+
+    case IDPType.IDP_TYPE_YANDEX:
+      return IdentityProviderType.YANDEX;
+
+    case IDPType.IDP_TYPE_VKID:
+      return IdentityProviderType.VKID;
 
     default:
       throw new Error("Unknown identity provider type");

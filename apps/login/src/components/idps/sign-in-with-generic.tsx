@@ -13,6 +13,15 @@ export function isSafeIdpIcon(icon: string | undefined): icon is string {
   return !!icon && SAFE_IDP_ICON.test(icon);
 }
 
+/** The custom icon of an IdP. Renders only a safe data URI, and only ever as an img. */
+export function IdpIcon({ icon }: { icon?: string }) {
+  if (!isSafeIdpIcon(icon)) {
+    return null;
+  }
+
+  return <img src={icon} alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />;
+}
+
 export const SignInWithGeneric = forwardRef<HTMLButtonElement, SignInWithIdentityProviderProps>(
   function SignInWithGeneric(props, ref) {
     const { children, name = "", icon, className = "h-[50px]", ...restProps } = props;
@@ -22,9 +31,7 @@ export const SignInWithGeneric = forwardRef<HTMLButtonElement, SignInWithIdentit
           children
         ) : (
           <>
-            {isSafeIdpIcon(icon) && (
-              <img src={icon} alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
-            )}
+            <IdpIcon icon={icon} />
             <span className="w-full text-center">{name}</span>
           </>
         )}
