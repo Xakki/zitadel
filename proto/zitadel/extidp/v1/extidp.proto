@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+
+syntax = "proto3";
+
+package zitadel.extidp.v1;
+
+import "validate/validate.proto";
+import "zitadel/idp.proto";
+import "zitadel/object.proto";
+
+// Requests and responses of the fork identity provider RPCs of the admin and management APIs.
+// The provider configuration messages are in config.proto.
+option go_package = "github.com/zitadel/zitadel/pkg/grpc/extidp/v1;extidp";
+
+message AddYandexProviderRequest {
+  // Name shown to users, "Yandex" if empty.
+  string name = 1 [(validate.rules).string = {max_len: 200}];
+  // Client ID of the Yandex OAuth application.
+  string client_id = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // Client secret of the Yandex OAuth application.
+  string client_secret = 3 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // Scopes requested from Yandex ID.
+  repeated string scopes = 4 [(validate.rules).repeated = {max_items: 20, items: {string: {min_len: 1, max_len: 100}}}];
+  zitadel.idp.v1.Options provider_options = 5;
+}
+
+message AddYandexProviderResponse {
+  zitadel.v1.ObjectDetails details = 1;
+  string id = 2;
+}
+
+message UpdateYandexProviderRequest {
+  string id = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  string name = 2;
+  string client_id = 3;
+  // The client secret is only changed if a value is set.
+  string client_secret = 4;
+  repeated string scopes = 5;
+  zitadel.idp.v1.Options provider_options = 6;
+}
+
+message UpdateYandexProviderResponse {
+  zitadel.v1.ObjectDetails details = 1;
+}
+
+message AddVKIDProviderRequest {
+  // Name shown to users, "VK ID" if empty.
+  string name = 1;
+  // ID of the VK ID application.
+  string client_id = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // Service token of a confidential VK ID application. Leave empty for a public application.
+  string service_token = 3 [(validate.rules).string = {max_len: 500}];
+  // Scopes requested from VK ID, ["email"] if empty.
+  repeated string scopes = 4;
+  zitadel.idp.v1.Options provider_options = 5;
+}
+
+message AddVKIDProviderResponse {
+  zitadel.v1.ObjectDetails details = 1;
+  string id = 2;
+}
+
+message UpdateVKIDProviderRequest {
+  string id = 1;
+  string name = 2;
+  string client_id = 3;
+  // Not set leaves the service token unchanged, an empty string removes it.
+  optional string service_token = 4;
+  repeated string scopes = 5;
+  zitadel.idp.v1.Options provider_options = 6;
+}
+
+message UpdateVKIDProviderResponse {
+  zitadel.v1.ObjectDetails details = 1;
+}
+
+message MigrateGenericOAuthProviderRequest {
+  // ID of the generic OAuth provider to migrate.
+  string id = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  oneof template {
+    // Migrate to a Yandex ID provider. Every field is optional: empty values are taken from the migrated provider.
+    // The rules of AddYandexProviderRequest require a client ID and secret, so request validation skips this
+    // message. The command must validate the resulting provider, including all length limits.
+    AddYandexProviderRequest yandex = 2 [(validate.rules).message.skip = true];
+  }
+}
+
+message MigrateGenericOAuthProviderResponse {
+  zitadel.v1.ObjectDetails details = 1;
+}

@@ -7,18 +7,29 @@ import (
 	"strings"
 )
 
-const _IDPTypeName = "oidcjwtoauthsamlldapgithubgithubenterprisegitlabgitlabselfhostedazuregoogleapple"
+const (
+	_IDPTypeName_0      = "oidcjwtoauthsamlldapgithubgithubenterprisegitlabgitlabselfhostedazuregoogleapple"
+	_IDPTypeLowerName_0 = "oidcjwtoauthsamlldapgithubgithubenterprisegitlabgitlabselfhostedazuregoogleapple"
+	_IDPTypeName_1      = "yandexvkid"
+	_IDPTypeLowerName_1 = "yandexvkid"
+)
 
-var _IDPTypeIndex = [...]uint8{0, 4, 7, 12, 16, 20, 26, 42, 48, 64, 69, 75, 80}
-
-const _IDPTypeLowerName = "oidcjwtoauthsamlldapgithubgithubenterprisegitlabgitlabselfhostedazuregoogleapple"
+var (
+	_IDPTypeIndex_0 = [...]uint8{0, 4, 7, 12, 16, 20, 26, 42, 48, 64, 69, 75, 80}
+	_IDPTypeIndex_1 = [...]uint8{0, 6, 10}
+)
 
 func (i IDPType) String() string {
-	i -= 1
-	if i >= IDPType(len(_IDPTypeIndex)-1) {
-		return fmt.Sprintf("IDPType(%d)", i+1)
+	switch {
+	case 1 <= i && i <= 12:
+		i -= 1
+		return _IDPTypeName_0[_IDPTypeIndex_0[i]:_IDPTypeIndex_0[i+1]]
+	case 200 <= i && i <= 201:
+		i -= 200
+		return _IDPTypeName_1[_IDPTypeIndex_1[i]:_IDPTypeIndex_1[i+1]]
+	default:
+		return fmt.Sprintf("IDPType(%d)", i)
 	}
-	return _IDPTypeName[_IDPTypeIndex[i]:_IDPTypeIndex[i+1]]
 }
 
 // An "invalid array index" compiler error signifies that the constant values have changed.
@@ -37,50 +48,58 @@ func _IDPTypeNoOp() {
 	_ = x[IDPTypeAzure-(10)]
 	_ = x[IDPTypeGoogle-(11)]
 	_ = x[IDPTypeApple-(12)]
+	_ = x[IDPTypeYandex-(200)]
+	_ = x[IDPTypeVKID-(201)]
 }
 
-var _IDPTypeValues = []IDPType{IDPTypeOIDC, IDPTypeJWT, IDPTypeOAuth, IDPTypeSAML, IDPTypeLDAP, IDPTypeGitHub, IDPTypeGitHubEnterprise, IDPTypeGitLab, IDPTypeGitLabSelfHosted, IDPTypeAzure, IDPTypeGoogle, IDPTypeApple}
+var _IDPTypeValues = []IDPType{IDPTypeOIDC, IDPTypeJWT, IDPTypeOAuth, IDPTypeSAML, IDPTypeLDAP, IDPTypeGitHub, IDPTypeGitHubEnterprise, IDPTypeGitLab, IDPTypeGitLabSelfHosted, IDPTypeAzure, IDPTypeGoogle, IDPTypeApple, IDPTypeYandex, IDPTypeVKID}
 
 var _IDPTypeNameToValueMap = map[string]IDPType{
-	_IDPTypeName[0:4]:        IDPTypeOIDC,
-	_IDPTypeLowerName[0:4]:   IDPTypeOIDC,
-	_IDPTypeName[4:7]:        IDPTypeJWT,
-	_IDPTypeLowerName[4:7]:   IDPTypeJWT,
-	_IDPTypeName[7:12]:       IDPTypeOAuth,
-	_IDPTypeLowerName[7:12]:  IDPTypeOAuth,
-	_IDPTypeName[12:16]:      IDPTypeSAML,
-	_IDPTypeLowerName[12:16]: IDPTypeSAML,
-	_IDPTypeName[16:20]:      IDPTypeLDAP,
-	_IDPTypeLowerName[16:20]: IDPTypeLDAP,
-	_IDPTypeName[20:26]:      IDPTypeGitHub,
-	_IDPTypeLowerName[20:26]: IDPTypeGitHub,
-	_IDPTypeName[26:42]:      IDPTypeGitHubEnterprise,
-	_IDPTypeLowerName[26:42]: IDPTypeGitHubEnterprise,
-	_IDPTypeName[42:48]:      IDPTypeGitLab,
-	_IDPTypeLowerName[42:48]: IDPTypeGitLab,
-	_IDPTypeName[48:64]:      IDPTypeGitLabSelfHosted,
-	_IDPTypeLowerName[48:64]: IDPTypeGitLabSelfHosted,
-	_IDPTypeName[64:69]:      IDPTypeAzure,
-	_IDPTypeLowerName[64:69]: IDPTypeAzure,
-	_IDPTypeName[69:75]:      IDPTypeGoogle,
-	_IDPTypeLowerName[69:75]: IDPTypeGoogle,
-	_IDPTypeName[75:80]:      IDPTypeApple,
-	_IDPTypeLowerName[75:80]: IDPTypeApple,
+	_IDPTypeName_0[0:4]:        IDPTypeOIDC,
+	_IDPTypeLowerName_0[0:4]:   IDPTypeOIDC,
+	_IDPTypeName_0[4:7]:        IDPTypeJWT,
+	_IDPTypeLowerName_0[4:7]:   IDPTypeJWT,
+	_IDPTypeName_0[7:12]:       IDPTypeOAuth,
+	_IDPTypeLowerName_0[7:12]:  IDPTypeOAuth,
+	_IDPTypeName_0[12:16]:      IDPTypeSAML,
+	_IDPTypeLowerName_0[12:16]: IDPTypeSAML,
+	_IDPTypeName_0[16:20]:      IDPTypeLDAP,
+	_IDPTypeLowerName_0[16:20]: IDPTypeLDAP,
+	_IDPTypeName_0[20:26]:      IDPTypeGitHub,
+	_IDPTypeLowerName_0[20:26]: IDPTypeGitHub,
+	_IDPTypeName_0[26:42]:      IDPTypeGitHubEnterprise,
+	_IDPTypeLowerName_0[26:42]: IDPTypeGitHubEnterprise,
+	_IDPTypeName_0[42:48]:      IDPTypeGitLab,
+	_IDPTypeLowerName_0[42:48]: IDPTypeGitLab,
+	_IDPTypeName_0[48:64]:      IDPTypeGitLabSelfHosted,
+	_IDPTypeLowerName_0[48:64]: IDPTypeGitLabSelfHosted,
+	_IDPTypeName_0[64:69]:      IDPTypeAzure,
+	_IDPTypeLowerName_0[64:69]: IDPTypeAzure,
+	_IDPTypeName_0[69:75]:      IDPTypeGoogle,
+	_IDPTypeLowerName_0[69:75]: IDPTypeGoogle,
+	_IDPTypeName_0[75:80]:      IDPTypeApple,
+	_IDPTypeLowerName_0[75:80]: IDPTypeApple,
+	_IDPTypeName_1[0:6]:        IDPTypeYandex,
+	_IDPTypeLowerName_1[0:6]:   IDPTypeYandex,
+	_IDPTypeName_1[6:10]:       IDPTypeVKID,
+	_IDPTypeLowerName_1[6:10]:  IDPTypeVKID,
 }
 
 var _IDPTypeNames = []string{
-	_IDPTypeName[0:4],
-	_IDPTypeName[4:7],
-	_IDPTypeName[7:12],
-	_IDPTypeName[12:16],
-	_IDPTypeName[16:20],
-	_IDPTypeName[20:26],
-	_IDPTypeName[26:42],
-	_IDPTypeName[42:48],
-	_IDPTypeName[48:64],
-	_IDPTypeName[64:69],
-	_IDPTypeName[69:75],
-	_IDPTypeName[75:80],
+	_IDPTypeName_0[0:4],
+	_IDPTypeName_0[4:7],
+	_IDPTypeName_0[7:12],
+	_IDPTypeName_0[12:16],
+	_IDPTypeName_0[16:20],
+	_IDPTypeName_0[20:26],
+	_IDPTypeName_0[26:42],
+	_IDPTypeName_0[42:48],
+	_IDPTypeName_0[48:64],
+	_IDPTypeName_0[64:69],
+	_IDPTypeName_0[69:75],
+	_IDPTypeName_0[75:80],
+	_IDPTypeName_1[0:6],
+	_IDPTypeName_1[6:10],
 }
 
 // IDPTypeString retrieves an enum value from the enum constants string name.

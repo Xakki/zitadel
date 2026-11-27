@@ -189,4 +189,7 @@ enum IdentityProviderType {
   IDENTITY_PROVIDER_TYPE_SAML = 11;
   IDENTITY_PROVIDER_TYPE_APPLE = 12;
   IDENTITY_PROVIDER_TYPE_ZITADEL = 13;
+  // Fork providers use values from 200 on, clear of the upstream sequence.
+  IDENTITY_PROVIDER_TYPE_YANDEX = 200;
+  IDENTITY_PROVIDER_TYPE_VKID = 201;
 }

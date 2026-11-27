@@ -28,6 +28,14 @@ const (
 	IDPTypeApple
 )
 
+// Fork identity provider types, with the same values as in [domain.IDPType].
+// They are persisted. Keep them in an own const block: a constant without a value added to this block
+// would silently repeat the previous value.
+const (
+	IDPTypeYandex IDPType = 200
+	IDPTypeVKID   IDPType = 201
+)
+
 //go:generate enumer -type IDPState -transform lower -trimprefix IDPState -sql
 type IDPState uint8
 

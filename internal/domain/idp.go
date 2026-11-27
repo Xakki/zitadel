@@ -55,6 +55,9 @@ func (t IDPType) GetCSSClass() string {
 		return "azure"
 	case IDPTypeApple:
 		return "apple"
+	case IDPTypeYandex,
+		IDPTypeVKID:
+		return extCSSClass(t)
 	case IDPTypeUnspecified,
 		IDPTypeOIDC,
 		IDPTypeJWT,
@@ -88,6 +91,9 @@ func (t IDPType) DisplayName() string {
 		return "Apple"
 	case IDPTypeZitadel:
 		return "ZITADEL"
+	case IDPTypeYandex,
+		IDPTypeVKID:
+		return extDisplayName(t)
 	case IDPTypeUnspecified,
 		IDPTypeOIDC,
 		IDPTypeJWT,

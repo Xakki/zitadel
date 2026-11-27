@@ -15,6 +15,7 @@ import "zitadel/change.proto";
 import "zitadel/auth_n_key.proto";
 import "zitadel/metadata.proto";
 import "zitadel/action.proto";
+import "zitadel/extidp/v1/extidp.proto";
 
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
@@ -7969,6 +7970,136 @@ service ManagementService {
         option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
             tags: "Identity Providers";
             summary: "Update Google Identity Provider";
+            description: "";
+            parameters: {
+                headers: {
+                    name: "x-zitadel-orgid";
+                    description: "The default is always the organization of the requesting user. If you like to get/set a result of another organization include the header. Make sure the user has permission to access the requested data.";
+                    type: STRING,
+                    required: false;
+                };
+            };
+        };
+    }
+
+    // Add a new Yandex ID identity provider in the organization
+    rpc AddYandexProvider(zitadel.extidp.v1.AddYandexProviderRequest) returns (zitadel.extidp.v1.AddYandexProviderResponse) {
+        option (google.api.http) = {
+            post: "/idps/yandex"
+            body: "*"
+        };
+
+        option (zitadel.v1.auth_option) = {
+            permission: "org.idp.write"
+        };
+
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "Identity Providers";
+            summary: "Add Yandex ID Identity Provider";
+            description: "";
+            parameters: {
+                headers: {
+                    name: "x-zitadel-orgid";
+                    description: "The default is always the organization of the requesting user. If you like to get/set a result of another organization include the header. Make sure the user has permission to access the requested data.";
+                    type: STRING,
+                    required: false;
+                };
+            };
+        };
+    }
+
+    // Change an existing Yandex ID identity provider in the organization
+    rpc UpdateYandexProvider(zitadel.extidp.v1.UpdateYandexProviderRequest) returns (zitadel.extidp.v1.UpdateYandexProviderResponse) {
+        option (google.api.http) = {
+            put: "/idps/yandex/{id}"
+            body: "*"
+        };
+
+        option (zitadel.v1.auth_option) = {
+            permission: "org.idp.write"
+        };
+
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "Identity Providers";
+            summary: "Update Yandex ID Identity Provider";
+            description: "";
+            parameters: {
+                headers: {
+                    name: "x-zitadel-orgid";
+                    description: "The default is always the organization of the requesting user. If you like to get/set a result of another organization include the header. Make sure the user has permission to access the requested data.";
+                    type: STRING,
+                    required: false;
+                };
+            };
+        };
+    }
+
+    // Add a new VK ID identity provider in the organization
+    rpc AddVKIDProvider(zitadel.extidp.v1.AddVKIDProviderRequest) returns (zitadel.extidp.v1.AddVKIDProviderResponse) {
+        option (google.api.http) = {
+            post: "/idps/vkid"
+            body: "*"
+        };
+
+        option (zitadel.v1.auth_option) = {
+            permission: "org.idp.write"
+        };
+
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "Identity Providers";
+            summary: "Add VK ID Identity Provider";
+            description: "";
+            parameters: {
+                headers: {
+                    name: "x-zitadel-orgid";
+                    description: "The default is always the organization of the requesting user. If you like to get/set a result of another organization include the header. Make sure the user has permission to access the requested data.";
+                    type: STRING,
+                    required: false;
+                };
+            };
+        };
+    }
+
+    // Change an existing VK ID identity provider in the organization
+    rpc UpdateVKIDProvider(zitadel.extidp.v1.UpdateVKIDProviderRequest) returns (zitadel.extidp.v1.UpdateVKIDProviderResponse) {
+        option (google.api.http) = {
+            put: "/idps/vkid/{id}"
+            body: "*"
+        };
+
+        option (zitadel.v1.auth_option) = {
+            permission: "org.idp.write"
+        };
+
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "Identity Providers";
+            summary: "Update VK ID Identity Provider";
+            description: "";
+            parameters: {
+                headers: {
+                    name: "x-zitadel-orgid";
+                    description: "The default is always the organization of the requesting user. If you like to get/set a result of another organization include the header. Make sure the user has permission to access the requested data.";
+                    type: STRING,
+                    required: false;
+                };
+            };
+        };
+    }
+
+    // Migrate an existing generic OAuth identity provider in the organization to a native provider
+    rpc MigrateGenericOAuthProvider(zitadel.extidp.v1.MigrateGenericOAuthProviderRequest) returns (zitadel.extidp.v1.MigrateGenericOAuthProviderResponse) {
+        option (google.api.http) = {
+            post: "/idps/generic_oauth/{id}/_migrate_yandex"
+            body: "*"
+        };
+
+        option (zitadel.v1.auth_option) = {
+            permission: "org.idp.write"
+        };
+
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "Identity Providers";
+            summary: "Migrate Generic OAuth Identity Provider to Yandex ID";
             description: "";
             parameters: {
                 headers: {

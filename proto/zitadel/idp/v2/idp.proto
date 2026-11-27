@@ -56,6 +56,9 @@ enum IDPType {
   IDP_TYPE_APPLE = 11;
   IDP_TYPE_SAML = 12;
   IDP_TYPE_ZITADEL = 13;
+  // Fork providers use values from 200 on, clear of the upstream sequence.
+  IDP_TYPE_YANDEX = 200;
+  IDP_TYPE_VKID = 201;
 }
 
 enum SAMLBinding {

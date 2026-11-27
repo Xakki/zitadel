@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+
+syntax = "proto3";
+
+package zitadel.extidp.v1;
+
+// Provider configurations of the fork identity providers, embedded in zitadel.idp.v1.ProviderConfig.
+//
+// This file must not import zitadel/idp.proto. zitadel/idp.proto imports this file, while the requests in
+// extidp.proto import zitadel/idp.proto, so a single file would create an import cycle.
+// The own Go package avoids the same cycle between the generated Go packages.
+option go_package = "github.com/zitadel/zitadel/pkg/grpc/extidp/v1/extidpconfig;extidpconfig";
+
+// Configuration of a Yandex ID provider. The client secret is never returned.
+message YandexConfig {
+  // Client ID of the Yandex OAuth application.
+  string client_id = 1;
+  // Scopes requested from Yandex ID.
+  repeated string scopes = 2;
+}
+
+// Configuration of a VK ID provider. The service token is never returned.
+message VKIDConfig {
+  // ID of the VK ID application.
+  string client_id = 1;
+  // Scopes requested from VK ID.
+  repeated string scopes = 2;
+  // Defines if a service token is configured (confidential application).
+  bool has_service_token = 3;
+}

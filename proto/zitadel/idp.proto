@@ -4,6 +4,7 @@ import "zitadel/object.proto";
 import "validate/validate.proto";
 import "protoc-gen-openapiv2/options/annotations.proto";
 import "google/protobuf/duration.proto";
+import "zitadel/extidp/v1/config.proto";
 
 package zitadel.idp.v1;
 
@@ -275,6 +276,9 @@ enum ProviderType {
     PROVIDER_TYPE_APPLE = 11;
     PROVIDER_TYPE_SAML = 12;
     PROVIDER_TYPE_ZITADEL = 13;
+    // Fork providers use values from 200 on, clear of the upstream sequence.
+    PROVIDER_TYPE_YANDEX = 200;
+    PROVIDER_TYPE_VKID = 201;
 }
 
 enum SAMLBinding {
@@ -314,6 +318,9 @@ message ProviderConfig {
         AppleConfig apple = 12;
         SAMLConfig saml = 13;
         ZitadelConfig zitadel = 14;
+        // Fork providers use field numbers from 1000 on.
+        zitadel.extidp.v1.YandexConfig yandex = 1000;
+        zitadel.extidp.v1.VKIDConfig vkid = 1001;
     }
 }
 
