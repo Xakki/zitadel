@@ -87,6 +87,10 @@ func idpTypeToPb(idpType domain.IDPType) idp_pb.IDPType {
 		return idp_pb.IDPType_IDP_TYPE_SAML
 	case domain.IDPTypeZitadel:
 		return idp_pb.IDPType_IDP_TYPE_ZITADEL
+	case domain.IDPTypeYandex:
+		return idp_pb.IDPType_IDP_TYPE_YANDEX
+	case domain.IDPTypeVKID:
+		return idp_pb.IDPType_IDP_TYPE_VKID
 	case domain.IDPTypeUnspecified:
 		return idp_pb.IDPType_IDP_TYPE_UNSPECIFIED
 	default:

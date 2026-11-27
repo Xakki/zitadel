@@ -326,7 +326,11 @@ func tokensForSucceededIDPIntent(session idp.Session, encryptionAlg crypto.Encry
 	case *apple.Session:
 		tokens = s.Tokens
 	default:
-		return nil, nil, "", nil
+		tokenSession, ok := session.(idp.TokenSession)
+		if !ok {
+			return nil, nil, "", nil
+		}
+		tokens = tokenSession.Tokens()
 	}
 	if tokens == nil {
 		return nil, nil, "", nil

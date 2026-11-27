@@ -199,7 +199,11 @@ func (s *Server) RetrieveIdentityProviderIntent(ctx context.Context, req *connec
 	case *ldap.Provider:
 		idpUser, err = unmarshalIdpUser(intent.IDPUser, &ldap.User{})
 	default:
-		return nil, zerrors.ThrowInvalidArgument(nil, "IDP-7rPBbls4Zn", "Errors.ExternalIDP.IDPTypeNotImplemented")
+		initializer, ok := provider.(idp.UserInitializer)
+		if !ok {
+			return nil, zerrors.ThrowInvalidArgument(nil, "IDP-7rPBbls4Zn", "Errors.ExternalIDP.IDPTypeNotImplemented")
+		}
+		idpUser, err = unmarshalIdpUser(intent.IDPUser, initializer.InitUser())
 	}
 	if err != nil {
 		return nil, err

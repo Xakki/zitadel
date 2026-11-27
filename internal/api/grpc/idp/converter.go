@@ -457,6 +457,10 @@ func providerTypeToPb(idpType domain.IDPType) idp_pb.ProviderType {
 		return idp_pb.ProviderType_PROVIDER_TYPE_SAML
 	case domain.IDPTypeZitadel:
 		return idp_pb.ProviderType_PROVIDER_TYPE_ZITADEL
+	case domain.IDPTypeYandex:
+		return idp_pb.ProviderType_PROVIDER_TYPE_YANDEX
+	case domain.IDPTypeVKID:
+		return idp_pb.ProviderType_PROVIDER_TYPE_VKID
 	case domain.IDPTypeUnspecified:
 		return idp_pb.ProviderType_PROVIDER_TYPE_UNSPECIFIED
 	default:
@@ -530,6 +534,7 @@ func configToPb(config *query.IDPTemplate) *idp_pb.ProviderConfig {
 		zitadelConfigToPb(providerConfig, config.ZitadelIDPTemplate)
 		return providerConfig
 	}
+	extConfigToPb(providerConfig, config)
 	return providerConfig
 }
 

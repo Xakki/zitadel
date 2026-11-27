@@ -237,6 +237,10 @@ func idpTypeToPb(idpType domain.IDPType) settings.IdentityProviderType {
 		return settings.IdentityProviderType_IDENTITY_PROVIDER_TYPE_SAML
 	case domain.IDPTypeZitadel:
 		return settings.IdentityProviderType_IDENTITY_PROVIDER_TYPE_ZITADEL
+	case domain.IDPTypeYandex:
+		return settings.IdentityProviderType_IDENTITY_PROVIDER_TYPE_YANDEX
+	case domain.IDPTypeVKID:
+		return settings.IdentityProviderType_IDENTITY_PROVIDER_TYPE_VKID
 	default:
 		return settings.IdentityProviderType_IDENTITY_PROVIDER_TYPE_UNSPECIFIED
 	}
