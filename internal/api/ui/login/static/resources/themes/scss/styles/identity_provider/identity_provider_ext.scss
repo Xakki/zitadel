@@ -1,0 +1,37 @@
+// Login buttons of the fork identity providers Yandex ID (.yandex) and VK ID (.vkid).
+//
+// No brand assets are bundled yet, so both buttons are neutral text only buttons
+// styled by the generic rules of .lgn-idp. The blocks below are therefore empty.
+//
+// Only official files supplied by the brand owner may be used here, unchanged.
+// Never draw, trace or approximate a logo, and follow the brand rules of the provider
+// (they may for example require a complete button instead of a logo).
+// Assets are not covered by the license of ZITADEL.
+
+// ASSET SLOT "Yandex ID"
+// 1. Save the official file as static/resources/images/idp/yandex.svg
+// 2. Add inside "&.yandex" below, adjusted to the brand rules:
+//      span.logo {
+//        background-image: url(../../../images/idp/yandex.svg);
+//        background-size: 25px;
+//        background-position: center;
+//        background-repeat: no-repeat;
+//      }
+@mixin lgn-idp-yandex-asset {
+  &.yandex {
+  }
+}
+
+// ASSET SLOT "VK ID"
+// 1. Save the official file as static/resources/images/idp/vkid.svg
+// 2. Add inside "&.vkid" below, adjusted to the brand rules:
+//      span.logo {
+//        background-image: url(../../../images/idp/vkid.svg);
+//        background-size: 25px;
+//        background-position: center;
+//        background-repeat: no-repeat;
+//      }
+@mixin lgn-idp-vkid-asset {
+  &.vkid {
+  }
+}

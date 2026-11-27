@@ -1,3 +1,5 @@
+@import "identity_provider_ext";
+
 $lgn-idp-margin: 0.5rem 0;
 $lgn-idp-padding: 0 1px;
 $lgn-idp-provider-name-line-height: 36px;
@@ -89,4 +91,7 @@ $lgn-idp-logo-size: 46px;
       transform: translateY(-2px);
     }
   }
+
+  @include lgn-idp-yandex-asset;
+  @include lgn-idp-vkid-asset;
 }

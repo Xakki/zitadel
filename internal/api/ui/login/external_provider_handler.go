@@ -203,6 +203,8 @@ func (l *Login) handleIDP(w http.ResponseWriter, r *http.Request, authReq *domai
 		provider, err = l.samlProvider(r.Context(), identityProvider)
 	case domain.IDPTypeZitadel:
 		provider, err = l.zitadelProvider(r.Context(), identityProvider)
+	case domain.IDPTypeYandex, domain.IDPTypeVKID:
+		provider, err = l.extProvider(r.Context(), identityProvider)
 	case domain.IDPTypeUnspecified:
 		fallthrough
 	default:
@@ -295,7 +297,7 @@ func (l *Login) handleExternalLoginCallback(w http.ResponseWriter, r *http.Reque
 	}
 
 	userAgentID, _ := http_mw.UserAgentIDFromCtx(r.Context())
-	authReq, err := l.authRepo.AuthRequestByID(r.Context(), data.State, userAgentID)
+	authReq, err := callbackAuthRequest(r.Context(), data.State, userAgentID, l.authRepo.AuthRequestByID)
 	if err != nil {
 		l.externalAuthCallbackFailed(w, r, authReq, nil, nil, err)
 		return
@@ -320,6 +322,11 @@ func (l *Login) handleExternalLoginCallback(w http.ResponseWriter, r *http.Reque
 	identityProvider, err := l.getIDPByID(r, authReq.SelectedIDPConfigID)
 	if err != nil {
 		l.externalAuthCallbackFailed(w, r, authReq, nil, nil, err)
+		return
+	}
+	if err := checkLongStateIDPType(identityProvider.Type, data.State); err != nil {
+		// a rejected callback must neither change nor render the auth request
+		l.externalAuthCallbackFailed(w, r, nil, nil, nil, err)
 		return
 	}
 	var session idp.Session
@@ -405,6 +412,18 @@ func (l *Login) handleExternalLoginCallback(w http.ResponseWriter, r *http.Reque
 			return
 		}
 		session = openid.NewSession(provider.Provider, data.Code, authReq.SelectedIDPConfigArgs)
+	case domain.IDPTypeYandex, domain.IDPTypeVKID:
+		provider, err := l.extProvider(r.Context(), identityProvider)
+		if err != nil {
+			l.externalAuthCallbackFailed(w, r, authReq, nil, nil, err)
+			return
+		}
+		session, err = extCallbackSession(provider, data.Code, r.URL.Query(), authReq.SelectedIDPConfigArgs)
+		if err != nil {
+			// a rejected callback must neither change nor render the auth request
+			l.externalAuthCallbackFailed(w, r, nil, nil, nil, err)
+			return
+		}
 	case domain.IDPTypeJWT,
 		domain.IDPTypeLDAP,
 		domain.IDPTypeUnspecified:
@@ -1538,6 +1557,8 @@ func tokens(session idp.Session) *oidc.Tokens[*oidc.IDTokenClaims] {
 		return s.Tokens()
 	case *apple.Session:
 		return s.Tokens
+	case idp.TokenSession:
+		return s.Tokens()
 	}
 	return nil
 }
