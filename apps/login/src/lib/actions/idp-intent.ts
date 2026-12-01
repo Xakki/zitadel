@@ -7,6 +7,7 @@ import { isClassifiedError } from "@/lib/server/grpc/interceptors/error-classifi
 import { isIdpFlowProofValid } from "@/lib/server/idp-flow-proof";
 import { validateIDPLinkingPermissions } from "@/lib/server/idp-linking";
 import { createNewSessionFromIdpIntent } from "@/lib/server/idp-session";
+import { describeSessionProvider } from "@/lib/server/idp-session-provider";
 import { syncInstanceRolesFromIdpIntent } from "@/lib/server/instance-roles";
 import { createLogger } from "@/lib/server/logger";
 import { getServiceConfig } from "@/lib/server/service-url";
@@ -226,6 +227,7 @@ interface IDPHandlerContext {
   t: (key: string) => string;
   intent: IDPIntentResult;
   idp: NonNullable<IDPConfig>;
+  provider: ReturnType<typeof describeSessionProvider>;
   options: NonNullable<NonNullable<IDPConfig>["config"]>["options"];
   params: {
     provider: string;
@@ -373,6 +375,7 @@ async function handleExplicitLinking(ctx: IDPHandlerContext): Promise<IDPHandler
 
       const sessionResult = await createNewSessionFromIdpIntent({
         userId: resolvedUserId,
+        ...(ctx.provider && { provider: ctx.provider }),
         idpIntent: {
           idpIntentId: ctx.params.id,
           idpIntentToken: ctx.params.token,
@@ -441,6 +444,7 @@ async function handleUserExists(ctx: IDPHandlerContext): Promise<IDPHandlerResul
     logger.debug("Creating session for existing user");
     const sessionResult = await createNewSessionFromIdpIntent({
       userId,
+      ...(ctx.provider && { provider: ctx.provider }),
       idpIntent: {
         idpIntentId: ctx.params.id,
         idpIntentToken: ctx.params.token,
@@ -564,6 +568,7 @@ async function handleAutoLinking(ctx: IDPHandlerContext): Promise<IDPHandlerResu
         // Create session after auto-linking
         const sessionResult = await createNewSessionFromIdpIntent({
           userId: foundUser.userId,
+          ...(ctx.provider && { provider: ctx.provider }),
           idpIntent: {
             idpIntentId: ctx.params.id,
             idpIntentToken: ctx.params.token,
@@ -667,6 +672,7 @@ async function handleAutoCreation(ctx: IDPHandlerContext): Promise<IDPHandlerRes
       // Create session for newly created user
       const sessionResult = await createNewSessionFromIdpIntent({
         userId: newUser.id,
+        ...(ctx.provider && { provider: ctx.provider }),
         idpIntent: {
           idpIntentId: ctx.params.id,
           idpIntentToken: ctx.params.token,
@@ -865,6 +871,7 @@ export async function processIDPCallback({
       t,
       intent,
       idp,
+      provider: describeSessionProvider(idp),
       options,
       params: {
         provider,

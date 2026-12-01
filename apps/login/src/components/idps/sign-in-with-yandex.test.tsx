@@ -1,11 +1,14 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import en from "../../../locales/en.json";
 import ru from "../../../locales/ru.json";
 import { SignInWithYandex } from "./sign-in-with-yandex";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 // 1x1 transparent PNG
 const PNG_DATA_URI =
@@ -21,47 +24,55 @@ function renderButton(props: React.ComponentProps<typeof SignInWithYandex> = {},
 
 describe("<SignInWithYandex />", () => {
   test.each([
-    ["en", "Sign in with Yandex ID"],
-    ["ru", "Войти с Яндекс ID"],
+    ["en", "Yandex ID"],
+    ["ru", "Яндекс ID"],
   ])("shows the official button text (%s)", (locale, label) => {
     renderButton({}, locale);
 
-    expect(screen.getByRole("button")).toHaveTextContent(label);
+    expect(screen.getByRole("button", { name: label })).toHaveTextContent(label);
     expect(screen.getByText(label)).toHaveAttribute("data-i18n-key", "idp.signInWithYandex");
   });
 
   test("keeps the official text when the IdP has its own name", () => {
     renderButton({ name: "Corporate Yandex" });
 
-    expect(screen.getByRole("button")).toHaveTextContent("Sign in with Yandex ID");
+    expect(screen.getByRole("button")).toHaveTextContent("Yandex ID");
     expect(screen.queryByText("Corporate Yandex")).toBeNull();
   });
 
-  // no official asset has been supplied: the button must not carry a drawn stand-in
-  test("is text only without a custom icon", () => {
-    const { container } = renderButton();
-
-    expect(container.querySelector("svg, img")).toBeNull();
-    expect(screen.getByRole("button")).toHaveAttribute("type", "submit");
-  });
-
-  test("shows a custom IdP icon as an img only", () => {
-    const { container } = renderButton({ icon: PNG_DATA_URI });
-
-    expect(container.querySelectorAll("img")).toHaveLength(1);
-    expect(container.querySelector("img")).toHaveAttribute("src", PNG_DATA_URI);
-    expect(container.querySelector("img")).toHaveAttribute("alt", "");
-    expect(screen.getByRole("button")).not.toHaveAttribute("icon");
-  });
-
   test.each([
+    ["no custom icon", undefined],
+    ["a valid custom icon", PNG_DATA_URI],
     ["javascript: URL", "javascript:alert(1)"],
     ["https: URL", "https://example.com/icon.png"],
     ["data:text/html", "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=="],
-  ])("renders no img for a %s icon", (_label, icon) => {
-    const { container } = renderButton({ icon });
+  ])("renders only the local official logo with %s", (_label, icon) => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/ui/v2/login");
+    const { container } = renderButton(icon === undefined ? {} : { icon });
+    const images = container.querySelectorAll("svg, img");
+    const button = screen.getByRole("button", { name: "Yandex ID" });
 
-    expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByRole("button")).toHaveTextContent("Sign in with Yandex ID");
+    expect(images).toHaveLength(1);
+    expect(images[0]).toHaveAttribute("src", "/ui/v2/login/idp/yandex.svg");
+    expect(images[0]).toHaveAttribute("alt", "");
+    expect(button).not.toHaveAttribute("icon");
+    expect(button).toHaveAttribute("type", "submit");
+  });
+
+  test("positions the label beside the icon as in the Google button", () => {
+    const { container } = renderButton();
+    const iconSlot = container.querySelector("img")?.parentElement;
+    const labelSlot = screen.getByText("Yandex ID").parentElement;
+
+    expect(iconSlot).toHaveClass("flex h-12 w-12 items-center justify-center", { exact: true });
+    expect(labelSlot).toHaveClass("ml-4", { exact: true });
+    expect(iconSlot?.nextElementSibling).toBe(labelSlot);
+  });
+
+  test("preserves overriding children and form association", () => {
+    const { container } = renderButton({ children: "Continue", form: "login-form" });
+
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveAttribute("form", "login-form");
+    expect(container.querySelector("svg, img")).toBeNull();
   });
 });

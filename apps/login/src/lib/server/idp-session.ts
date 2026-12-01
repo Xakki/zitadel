@@ -5,6 +5,7 @@ import { getServiceConfig } from "@/lib/server/service-url";
 import { createSessionForIdpAndUpdateCookie } from "@/lib/server/session-cookie";
 import { checkEmailVerification, checkMFAFactors } from "@/lib/server/verify-helper";
 import { getLoginSettings, getUserByID, listAuthenticationMethodTypes } from "@/lib/server/zitadel";
+import type { SessionProvider } from "@/lib/session-provider";
 import { headers } from "next/headers";
 
 // Not a server action: the user id comes from the caller, so only the IDP callback handling,
@@ -16,6 +17,7 @@ export type CreateNewSessionCommand = {
     idpIntentId: string;
     idpIntentToken: string;
   };
+  provider?: SessionProvider;
   loginName?: string;
   password?: string;
   organization?: string;
@@ -42,6 +44,7 @@ export async function createNewSessionFromIdpIntent(command: CreateNewSessionCom
   const session = await createSessionForIdpAndUpdateCookie({
     userId: command.userId,
     idpIntent: command.idpIntent,
+    provider: command.provider,
     requestId: command.requestId,
     lifetime: loginSettings?.externalLoginCheckLifetime,
   });

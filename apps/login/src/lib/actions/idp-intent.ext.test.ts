@@ -4,7 +4,7 @@
 // create_user shape the API builds for these providers.
 import { processIDPCallback } from "@/lib/actions/idp-intent";
 import { createIdpFlowProof } from "@/lib/server/idp-flow-proof";
-import { AutoLinkingOption } from "@zitadel/proto/zitadel/idp/v2/idp_pb";
+import { AutoLinkingOption, IDPType } from "@zitadel/proto/zitadel/idp/v2/idp_pb";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => ({})) }));
@@ -87,10 +87,11 @@ describe("processIDPCallback for Yandex ID and VK ID", () => {
   async function givenIntent(
     intent: ReturnType<typeof intentFor>,
     options: { autoLinking?: AutoLinkingOption; isAutoCreation?: boolean; isCreationAllowed?: boolean },
+    type?: IDPType,
   ) {
     const { zitadel } = await mocks();
     zitadel.retrieveIDPIntent.mockResolvedValue(intent as any);
-    zitadel.getIDPByID.mockResolvedValue({ id: "idp123", config: { options } } as any);
+    zitadel.getIDPByID.mockResolvedValue({ id: "idp123", type, config: { options } } as any);
   }
 
   function callback(provider: string, flowFingerprint = createIdpFlowProof("fp123")) {
@@ -108,11 +109,13 @@ describe("processIDPCallback for Yandex ID and VK ID", () => {
   });
 
   test("Yandex ID: a verified email links the single verified user and signs in", async () => {
-    await givenIntent(intentFor({ username: "ivan", email: "ivan@example.com", verified: true }), {
-      autoLinking: AutoLinkingOption.EMAIL,
-    });
+    await givenIntent(
+      intentFor({ username: "ivan", email: "ivan@example.com", verified: true }),
+      { autoLinking: AutoLinkingOption.EMAIL },
+      IDPType.IDP_TYPE_YANDEX,
+    );
 
-    await expect(callback("yandex")).resolves.toEqual({ redirect: "/signedin" });
+    await expect(callback("vkid")).resolves.toEqual({ redirect: "/signedin" });
 
     const { zitadel, session } = await mocks();
     expect(zitadel.listUsers).toHaveBeenCalledWith({
@@ -125,7 +128,9 @@ describe("processIDPCallback for Yandex ID and VK ID", () => {
       idp: { id: "idp123", userId: "external-12345", userName: "ivan" },
       userId: "existing-user",
     });
-    expect(session.createNewSessionFromIdpIntent).toHaveBeenCalledWith(expect.objectContaining({ userId: "existing-user" }));
+    expect(session.createNewSessionFromIdpIntent).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "existing-user", provider: "yandex" }),
+    );
   });
 
   test("Yandex ID: a verified email does not link a user whose own email is unverified", async () => {

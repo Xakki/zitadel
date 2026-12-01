@@ -13,6 +13,7 @@ vi.mock("@/lib/server/service-url", () => ({
 vi.mock("@/lib/server/zitadel", () => ({
   addHumanUser: vi.fn(),
   addIDPLink: vi.fn(),
+  getIDPByID: vi.fn(async () => undefined),
   getLoginSettings: vi.fn(),
   getUserByID: vi.fn(),
   listAuthenticationMethodTypes: vi.fn(),

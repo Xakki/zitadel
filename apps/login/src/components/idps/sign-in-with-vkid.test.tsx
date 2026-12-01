@@ -1,11 +1,14 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import en from "../../../locales/en.json";
 import ru from "../../../locales/ru.json";
 import { SignInWithVKID } from "./sign-in-with-vkid";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 // 1x1 transparent PNG
 const PNG_DATA_URI =
@@ -23,7 +26,7 @@ describe("<SignInWithVKID />", () => {
   test.each(["en", "ru"])("shows the VK ID label (%s)", (locale) => {
     renderButton({}, locale);
 
-    expect(screen.getByRole("button")).toHaveTextContent(/^VK ID$/);
+    expect(screen.getByRole("button", { name: "VK ID" })).toHaveTextContent(/^VK ID$/);
     expect(screen.getByText("VK ID")).toHaveAttribute("data-i18n-key", "idp.signInWithVKID");
   });
 
@@ -33,25 +36,37 @@ describe("<SignInWithVKID />", () => {
     expect(screen.getByRole("button")).toHaveTextContent(/^VK ID$/);
   });
 
-  // no official asset has been supplied: the button must not carry a drawn stand-in
-  test("is text only without a custom icon", () => {
-    const { container } = renderButton();
+  test.each([
+    ["no custom icon", undefined],
+    ["a valid custom icon", PNG_DATA_URI],
+    ["an external custom icon", "https://example.com/icon.png"],
+  ])("renders only the local official logo with %s", (_name, icon) => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/ui/v2/login");
+    const { container } = renderButton({ icon });
+    const images = container.querySelectorAll("svg, img");
+    const button = screen.getByRole("button", { name: "VK ID" });
 
+    expect(images).toHaveLength(1);
+    expect(images[0]).toHaveAttribute("src", "/ui/v2/login/idp/vkid.svg");
+    expect(images[0]).toHaveAttribute("alt", "");
+    expect(button).not.toHaveAttribute("icon");
+    expect(button).toHaveAttribute("type", "submit");
+  });
+
+  test("preserves overriding children and form association", () => {
+    const { container } = renderButton({ children: "Continue", form: "login-form" });
+
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveAttribute("form", "login-form");
     expect(container.querySelector("svg, img")).toBeNull();
-    expect(screen.getByRole("button")).toHaveAttribute("type", "submit");
   });
 
-  test("shows a custom IdP icon as an img only", () => {
-    const { container } = renderButton({ icon: PNG_DATA_URI });
+  test("positions the label beside the icon as in the Google button", () => {
+    const { container } = renderButton();
+    const iconSlot = container.querySelector("img")?.parentElement;
+    const labelSlot = screen.getByText("VK ID").parentElement;
 
-    expect(container.querySelectorAll("img")).toHaveLength(1);
-    expect(container.querySelector("img")).toHaveAttribute("src", PNG_DATA_URI);
-    expect(screen.getByRole("button")).not.toHaveAttribute("icon");
-  });
-
-  test("renders no img for an unsafe icon", () => {
-    const { container } = renderButton({ icon: "https://example.com/icon.png" });
-
-    expect(container.querySelector("img")).toBeNull();
+    expect(iconSlot).toHaveClass("flex h-12 w-12 items-center justify-center", { exact: true });
+    expect(labelSlot).toHaveClass("ml-4", { exact: true });
+    expect(iconSlot?.nextElementSibling).toBe(labelSlot);
   });
 });

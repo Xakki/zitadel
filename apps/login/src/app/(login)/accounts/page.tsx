@@ -4,8 +4,9 @@ import { Translated } from "@/components/translated";
 import { getAllSessions } from "@/lib/server/cookies";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { getBrandingSettings, getDefaultOrg, listSessions, ServiceConfig } from "@/lib/server/zitadel";
+import { getSessionProvider } from "@/lib/session-provider";
 import { UserPlusIcon } from "@heroicons/react/24/outline";
-import { create } from "@zitadel/client";
+import { create, timestampDate } from "@zitadel/client";
 import { Organization } from "@zitadel/proto/zitadel/org/v2/org_pb";
 import { Session, SessionSchema } from "@zitadel/proto/zitadel/session/v2/session_pb";
 import { Metadata } from "next";
@@ -40,6 +41,16 @@ async function loadSessions({ serviceConfig, organization }: { serviceConfig: Se
     liveSessions = response?.sessions ?? [];
   }
 
+  const cookiesById = new Map(sessionCookies.map((cookie) => [cookie.id, cookie]));
+  const now = new Date();
+  const liveRows = liveSessions.map((session) => ({
+    session,
+    provider:
+      !session.expirationDate || timestampDate(session.expirationDate) > now
+        ? getSessionProvider(session, cookiesById.get(session.id))
+        : undefined,
+  }));
+
   // For cookie entries whose server-side session no longer exists (e.g. after
   // an RP-initiated logout) synthesize an invalid Session so the account stays
   // selectable and the user can re-authenticate with one click.
@@ -60,9 +71,9 @@ async function loadSessions({ serviceConfig, organization }: { serviceConfig: Se
       }),
     );
 
-  let sessions = [...liveSessions, ...synthesized];
+  let sessions = [...liveRows, ...synthesized.map((session) => ({ session }))];
   if (organization) {
-    sessions = sessions.filter((s) => s.factors?.user?.organizationId === organization);
+    sessions = sessions.filter(({ session }) => session.factors?.user?.organizationId === organization);
   }
 
   return sessions;
@@ -86,7 +97,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
     }
   }
 
-  let sessions = await loadSessions({ serviceConfig, organization });
+  const sessions = await loadSessions({ serviceConfig, organization });
 
   const branding = await getBrandingSettings({ serviceConfig, organization: organization ?? defaultOrganization });
 

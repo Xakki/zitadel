@@ -1,5 +1,5 @@
 import { LANGS, LANGUAGE_COOKIE_NAME, LANGUAGE_HEADER_NAME } from "@/lib/i18n";
-import { mergeMessages } from "@/lib/server/merge-messages";
+import { mergeLoginMessages } from "@/lib/server/merge-login-messages";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { getAllowedLanguages, getHostedLoginTranslation } from "@/lib/server/zitadel";
 import { JsonObject } from "@zitadel/client";
@@ -67,8 +67,6 @@ export default getRequestConfig(async () => {
     console.warn("Error fetching custom translations:", error);
   }
 
-  const customMessages = translations;
-
   // Load locale messages, fall back to default language messages if locale not found
   let localeMessages;
   try {
@@ -85,6 +83,6 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
-    messages: mergeMessages(fallbackMessages, localeMessages, customMessages) as Record<string, string>,
+    messages: mergeLoginMessages(fallbackMessages, localeMessages, translations) as Record<string, string>,
   };
 });

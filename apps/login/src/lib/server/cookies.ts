@@ -5,6 +5,7 @@ import "server-only";
 import { LANGUAGE_COOKIE_NAME } from "@/lib/i18n";
 import { createLogger } from "@/lib/server/logger";
 import { parseAndVerifySessions, signSession } from "@/lib/server/session-cookie-signature";
+import type { SessionProvider } from "@/lib/session-provider";
 import { timestampDate, timestampFromMs } from "@zitadel/client";
 import { cookies } from "next/headers";
 
@@ -28,6 +29,7 @@ export type Cookie = {
   changeTs: string;
   requestId?: string; // if its linked to an OIDC flow
   otpSmsSentTs?: string; // when the last OTP SMS was requested for this session, enforces the resend cooldown
+  provider?: SessionProvider; // display-only attribution of the verified external factor
 };
 
 type SessionCookie<T> = Cookie & T;
@@ -47,12 +49,22 @@ function encodedCookieSize(value: string): number {
  * The entry with `keepId` (the session of the current flow) is never evicted.
  */
 function serializeWithinBudget<T>(sessions: SessionCookie<T>[], keepId?: string): string {
-  const signed = sessions.map((session) => signSession(session));
+  let signed = sessions.map((session) => signSession(session));
   let kept = signed;
   let value = JSON.stringify(kept);
 
   if (encodedCookieSize(value) <= MAX_COOKIE_SIZE) {
     return value;
+  }
+
+  // Display metadata must never cause a session to be evicted or its token to be dropped.
+  if (sessions.some((session) => session.provider !== undefined)) {
+    signed = sessions.map(({ provider: _provider, ...session }) => signSession(session as SessionCookie<T>));
+    kept = signed;
+    value = JSON.stringify(kept);
+    if (encodedCookieSize(value) <= MAX_COOKIE_SIZE) {
+      return value;
+    }
   }
 
   const sizeBefore = encodedCookieSize(value);

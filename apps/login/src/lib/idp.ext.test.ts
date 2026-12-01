@@ -46,7 +46,7 @@ describe("Yandex ID and VK ID button translations", () => {
   const idpMessages = (file: string) => JSON.parse(readFileSync(resolve(localesDir, file), "utf-8")).idp;
 
   test.each(locales)("%s has both labels", (file) => {
-    expect(idpMessages(file).signInWithYandex).toBe(file === "ru.json" ? "Войти с Яндекс ID" : "Sign in with Yandex ID");
+    expect(idpMessages(file).signInWithYandex).toBe(file === "ru.json" ? "Яндекс ID" : "Yandex ID");
     expect(idpMessages(file).signInWithVKID).toBe("VK ID");
   });
 });

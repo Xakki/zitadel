@@ -160,7 +160,7 @@
     "signInWithGithub": "GitHubでサインイン",
     "signInWithGitlab": "GitLabでサインイン",
     "signInWithZitadel": "Zitadelでサインイン",
-    "signInWithYandex": "Sign in with Yandex ID",
+    "signInWithYandex": "Yandex ID",
     "signInWithVKID": "VK ID",
     "loginError": {
       "title": "ログイン失敗",

@@ -1,4 +1,4 @@
-import { create } from "@zitadel/client";
+import { create, timestampFromMs } from "@zitadel/client";
 import { RequestChallengesSchema } from "@zitadel/proto/zitadel/session/v2/challenge_pb";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -26,8 +26,18 @@ vi.mock("@/lib/server/cookies", () => ({
 import { SessionUpdatedError } from "@/lib/server/challenges";
 import { addSessionToCookie, updateSessionCookie } from "@/lib/server/cookies";
 import { getServiceConfig } from "@/lib/server/service-url";
-import { createSessionAndUpdateCookie, setSessionAndUpdateCookie } from "@/lib/server/session-cookie";
-import { createSessionFromChecksAndChallenges, getSecuritySettings, getSession, setSession } from "@/lib/server/zitadel";
+import {
+  createSessionAndUpdateCookie,
+  createSessionForIdpAndUpdateCookie,
+  setSessionAndUpdateCookie,
+} from "@/lib/server/session-cookie";
+import {
+  createSessionForUserIdAndIdpIntent,
+  createSessionFromChecksAndChallenges,
+  getSecuritySettings,
+  getSession,
+  setSession,
+} from "@/lib/server/zitadel";
 import { headers } from "next/headers";
 
 // A challenge request as an attacker-controlled browser could construct it: both OTP methods
@@ -98,6 +108,35 @@ describe("session challenge sanitization", () => {
 
     expect(setSession).toHaveBeenCalledTimes(1);
     expectSanitized(vi.mocked(setSession).mock.calls[0][0].challenges);
+  });
+});
+
+describe("external provider cookie attribution", () => {
+  test.each([true, false])("creates and refreshes attribution only for a verified intent: %s", async (verified) => {
+    vi.clearAllMocks();
+    vi.mocked(headers).mockResolvedValue({} as any);
+    vi.mocked(getServiceConfig).mockReturnValue({ serviceConfig: {} } as any);
+    vi.mocked(getSecuritySettings).mockResolvedValue({} as any);
+    vi.mocked(createSessionForUserIdAndIdpIntent).mockResolvedValue({
+      sessionId: "idp-session",
+      sessionToken: "initial",
+    } as any);
+    vi.mocked(setSession).mockResolvedValue({ sessionToken: "refreshed" } as any);
+    vi.mocked(getSession).mockResolvedValue({
+      session: {
+        id: "idp-session",
+        factors: { user: { loginName: "user" }, intent: verified ? { verifiedAt: timestampFromMs(1000) } : {} },
+      },
+    } as any);
+
+    await createSessionForIdpAndUpdateCookie({ userId: "user", idpIntent: {}, provider: "yandex", requestId: undefined });
+    const cookie = vi.mocked(addSessionToCookie).mock.calls[0][0].session;
+    expect(cookie.provider).toBe(verified ? "yandex" : undefined);
+
+    await setSessionAndUpdateCookie({ recentCookie: cookie, lifetime: {} as any });
+    const refreshed = vi.mocked(updateSessionCookie).mock.calls[0][0].session;
+    expect(refreshed).toMatchObject({ id: cookie.id, token: "refreshed" });
+    expect(refreshed.provider).toBe(cookie.provider);
   });
 });
 

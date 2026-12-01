@@ -8,6 +8,7 @@ vi.mock("@/lib/server/zitadel", () => ({
   getUserByID: vi.fn(),
   listAuthenticationMethodTypes: vi.fn(),
   retrieveIDPIntent: vi.fn(),
+  getIDPByID: vi.fn(async () => undefined),
 }));
 
 vi.mock("@/lib/server/session-cookie", () => ({

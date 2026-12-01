@@ -3,6 +3,7 @@
 import { completeFlowOrGetUrl } from "@/lib/actions/flow";
 import { getBindingIdCookie } from "@/lib/server/fingerprint";
 import { isIdpFlowProofValid } from "@/lib/server/idp-flow-proof";
+import { describeSessionProvider } from "@/lib/server/idp-session-provider";
 import { createLogger } from "@/lib/server/logger";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { createSessionAndUpdateCookie, createSessionForIdpAndUpdateCookie } from "@/lib/server/session-cookie";
@@ -11,6 +12,7 @@ import { checkEmailVerification, checkMFAFactors } from "@/lib/server/verify-hel
 import {
   addHumanUser,
   addIDPLink,
+  getIDPByID,
   getLoginSettings,
   getUserByID,
   listAuthenticationMethodTypes,
@@ -270,10 +272,12 @@ export async function registerUserAndLinkToIDP(
     return { error: t("errors.couldNotLinkIDP") };
   }
 
+  const idp = await getIDPByID({ serviceConfig, id: idpInformation.idpId, timeoutMs: 1000 }).catch(() => undefined);
   const session = await createSessionForIdpAndUpdateCookie({
     requestId: command.requestId,
     userId: addUserResponse.userId, // the user we just created
     idpIntent: command.idpIntent,
+    provider: describeSessionProvider(idp),
     lifetime: loginSettings?.externalLoginCheckLifetime,
   });
 

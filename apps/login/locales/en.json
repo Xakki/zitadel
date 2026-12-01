@@ -167,7 +167,7 @@
     "signInWithGithub": "Sign in with GitHub",
     "signInWithGitlab": "Sign in with GitLab",
     "signInWithZitadel": "Sign in with Zitadel",
-    "signInWithYandex": "Sign in with Yandex ID",
+    "signInWithYandex": "Yandex ID",
     "signInWithVKID": "VK ID",
     "loginError": {
       "title": "Login failed",

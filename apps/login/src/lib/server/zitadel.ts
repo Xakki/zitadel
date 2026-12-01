@@ -1131,13 +1131,13 @@ export async function retrieveIDPIntent({
   return userService.retrieveIdentityProviderIntent({ idpIntentId: id, idpIntentToken: token }, {});
 }
 
-export async function getIDPByID({ serviceConfig, id }: WithServiceConfig<{ id: string }>) {
+export async function getIDPByID({ serviceConfig, id, timeoutMs }: WithServiceConfig<{ id: string; timeoutMs?: number }>) {
   const idpService: Client<typeof IdentityProviderService> = await createServiceForHost(
     IdentityProviderService,
     serviceConfig,
   );
 
-  return idpService.getIDPByID({ id }, {}).then((resp) => resp.idp);
+  return idpService.getIDPByID({ id }, { timeoutMs }).then((resp) => resp.idp);
 }
 
 export async function addIDPLink({

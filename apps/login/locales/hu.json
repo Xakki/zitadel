@@ -167,7 +167,7 @@
     "signInWithGithub": "Bejelentkezés GitHubbal",
     "signInWithGitlab": "Bejelentkezés GitLabbal",
     "signInWithZitadel": "Bejelentkezés Zitadel-lel",
-    "signInWithYandex": "Sign in with Yandex ID",
+    "signInWithYandex": "Yandex ID",
     "signInWithVKID": "VK ID",
     "loginError": {
       "title": "Sikertelen bejelentkezés",

@@ -3,7 +3,7 @@
 import "server-only";
 
 import { sanitizeChallenges, SessionUpdatedError } from "@/lib/server/challenges";
-import { addSessionToCookie, updateSessionCookie } from "@/lib/server/cookies";
+import { addSessionToCookie, type Cookie, updateSessionCookie } from "@/lib/server/cookies";
 import { createLogger } from "@/lib/server/logger";
 import { getServiceConfig } from "@/lib/server/service-url";
 import {
@@ -13,6 +13,7 @@ import {
   getSession,
   setSession,
 } from "@/lib/server/zitadel";
+import type { SessionProvider } from "@/lib/session-provider";
 import { ConnectError, Duration, timestampMs } from "@zitadel/client";
 import { CredentialsCheckError, CredentialsCheckErrorSchema, ErrorDetail } from "@zitadel/proto/zitadel/message_pb";
 import { Challenges, RequestChallenges } from "@zitadel/proto/zitadel/session/v2/challenge_pb";
@@ -22,17 +23,7 @@ import { headers } from "next/headers";
 
 const logger = createLogger("cookie");
 
-type CustomCookieData = {
-  id: string;
-  token: string;
-  loginName: string;
-  organization?: string;
-  creationTs: string;
-  expirationTs: string;
-  changeTs: string;
-  requestId?: string; // if its linked to an OIDC flow
-  otpSmsSentTs?: string; // when the last OTP SMS was requested for this session, enforces the resend cooldown
-};
+type CustomCookieData = Cookie;
 
 const passwordAttemptsHandler = (error: ConnectError | SessionUpdatedError) => {
   if (error instanceof SessionUpdatedError) {
@@ -124,6 +115,7 @@ export async function createSessionAndUpdateCookie(command: {
 export async function createSessionForIdpAndUpdateCookie({
   userId,
   idpIntent,
+  provider,
   requestId,
   lifetime,
 }: {
@@ -132,6 +124,7 @@ export async function createSessionForIdpAndUpdateCookie({
     idpIntentId?: string | undefined;
     idpIntentToken?: string | undefined;
   };
+  provider?: SessionProvider;
   requestId: string | undefined;
   lifetime?: Duration;
 }): Promise<Session> {
@@ -191,6 +184,10 @@ export async function createSessionForIdpAndUpdateCookie({
 
   if (requestId) {
     sessionCookie.requestId = requestId;
+  }
+
+  if (provider && session.factors.intent?.verifiedAt) {
+    sessionCookie.provider = provider;
   }
 
   if (session.factors.user.organizationId) {
@@ -264,6 +261,10 @@ export async function setSessionAndUpdateCookie(command: {
 
             if (sessionCookie.requestId) {
               newCookie.requestId = sessionCookie.requestId;
+            }
+
+            if (command.recentCookie.provider && session.factors?.intent?.verifiedAt) {
+              newCookie.provider = command.recentCookie.provider;
             }
 
             // carried over on every update, otherwise any other update of the session would reset the resend cooldown
