@@ -3,6 +3,7 @@ import { DynamicTheme } from "@/components/dynamic-theme";
 import { RegisterForm } from "@/components/register-form";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
+import { getVisibleIdentityProviders } from "@/lib/server/idp-locale-visibility";
 import { getServiceConfig } from "@/lib/server/service-url";
 import {
   getActiveIdentityProviders,
@@ -116,7 +117,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
         {loginSettings?.allowExternalIdp && !!identityProviders.length && (
           <>
             <SignInWithIdp
-              identityProviders={identityProviders}
+              identityProviders={await getVisibleIdentityProviders({ identityProviders, requestId, serviceConfig })}
               requestId={requestId}
               organization={organization}
             ></SignInWithIdp>

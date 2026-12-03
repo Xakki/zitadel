@@ -44,34 +44,26 @@ function encodedCookieSize(value: string): number {
 }
 
 /**
- * Signs the sessions and evicts entries until the cookie fits into MAX_COOKIE_SIZE.
- * Entries the cookie considers expired go first, then the least recently changed ones.
- * The entry with `keepId` (the session of the current flow) is never evicted.
+ * Signs the sessions, stripping display metadata before evicting any entry.
+ * Expired entries go first, then the least recently changed ones. The current
+ * flow (`keepId`) loses its metadata last and is never evicted.
  */
 function serializeWithinBudget<T>(sessions: SessionCookie<T>[], keepId?: string): string {
-  let signed = sessions.map((session) => signSession(session));
-  let kept = signed;
-  let value = JSON.stringify(kept);
+  const signed = sessions.map((session) => signSession(session));
+  let value = JSON.stringify(signed);
 
   if (encodedCookieSize(value) <= MAX_COOKIE_SIZE) {
     return value;
   }
 
-  // Display metadata must never cause a session to be evicted or its token to be dropped.
-  if (sessions.some((session) => session.provider !== undefined)) {
-    signed = sessions.map(({ provider: _provider, ...session }) => signSession(session as SessionCookie<T>));
-    kept = signed;
-    value = JSON.stringify(kept);
-    if (encodedCookieSize(value) <= MAX_COOKIE_SIZE) {
-      return value;
-    }
-  }
-
-  const sizeBefore = encodedCookieSize(value);
   const now = new Date();
-  const evictionOrder = signed
-    .filter((session) => session.id !== keepId)
-    .sort((a, b) => {
+  const removalOrder = sessions
+    .map((session, index) => ({ session, index }))
+    .sort(({ session: a }, { session: b }) => {
+      const keepA = a.id === keepId;
+      if (keepA !== (b.id === keepId)) {
+        return keepA ? 1 : -1;
+      }
       const expiredA = isExpired(a, now);
       if (expiredA !== isExpired(b, now)) {
         return expiredA ? -1 : 1;
@@ -79,16 +71,33 @@ function serializeWithinBudget<T>(sessions: SessionCookie<T>[], keepId?: string)
       return Number(a.changeTs || 0) - Number(b.changeTs || 0);
     });
 
-  for (const evicted of evictionOrder) {
-    kept = kept.filter((session) => session !== evicted);
-    value = JSON.stringify(kept);
+  // Display metadata must never cause a session to be evicted or its token to be dropped.
+  for (const { session: { provider, ...session }, index } of removalOrder) {
+    if (provider === undefined) {
+      continue;
+    }
+    signed[index] = signSession(session as SessionCookie<T>);
+    value = JSON.stringify(signed);
+    if (encodedCookieSize(value) <= MAX_COOKIE_SIZE) {
+      return value;
+    }
+  }
+
+  const sizeBefore = encodedCookieSize(value);
+  const evicted = new Set<number>();
+  for (const { session, index } of removalOrder) {
+    if (session.id === keepId) {
+      continue;
+    }
+    evicted.add(index);
+    value = JSON.stringify(signed.filter((_, signedIndex) => !evicted.has(signedIndex)));
     if (encodedCookieSize(value) <= MAX_COOKIE_SIZE) {
       break;
     }
   }
 
   const sizeAfter = encodedCookieSize(value);
-  const meta = { sizeBefore, sizeAfter, evicted: sessions.length - kept.length, remaining: kept.length };
+  const meta = { sizeBefore, sizeAfter, evicted: evicted.size, remaining: sessions.length - evicted.size };
   if (sizeAfter > MAX_COOKIE_SIZE) {
     logger.error("sessions cookie exceeds the size budget even after evicting all other entries", meta);
   } else {

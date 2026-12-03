@@ -2,7 +2,7 @@ import { IDPType } from "@zitadel/proto/zitadel/idp/v2/idp_pb";
 import { IdentityProviderType } from "@zitadel/proto/zitadel/settings/v2/login_settings_pb";
 
 // This maps the IdentityProviderType to a slug which is used in the /success and /failure routes
-export function idpTypeToSlug(idpType: IdentityProviderType) {
+export function getSignInIdpSlug(idpType: IdentityProviderType) {
   switch (idpType) {
     case IdentityProviderType.GITHUB:
       return "github";
@@ -34,9 +34,15 @@ export function idpTypeToSlug(idpType: IdentityProviderType) {
       return "yandex";
     case IdentityProviderType.VKID:
       return "vkid";
-    default:
-      throw new Error("Unknown identity provider type");
   }
+}
+
+export function idpTypeToSlug(idpType: IdentityProviderType) {
+  const slug = getSignInIdpSlug(idpType);
+  if (!slug) {
+    throw new Error("Unknown identity provider type");
+  }
+  return slug;
 }
 
 // TODO: this is ugly but needed atm as the getIDPByID returns a IDPType and not a IdentityProviderType

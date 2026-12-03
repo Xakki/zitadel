@@ -40,7 +40,8 @@ import (
 )
 
 type Commands struct {
-	httpClient *http.Client
+	httpClient      *http.Client
+	vkAvatarFetcher vkAvatarFetcher
 
 	jobs sync.WaitGroup
 

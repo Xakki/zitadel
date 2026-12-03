@@ -250,12 +250,18 @@ export async function registerUserAndLinkToIDP(
     return { error: t("errors.couldNotLinkIDP") };
   }
 
+  // Keep the form's names and email, but take non-editable profile fields only from the verified intent.
+  const createAction = intent?.userAction?.case === "createUser" ? intent.userAction.value : undefined;
+  const gender = createAction?.userType?.case === "human" ? createAction.userType.value.profile?.gender : undefined;
+  const metadata = createAction?.metadata;
   const addUserResponse = await addHumanUser({
     serviceConfig,
     email: command.email,
     firstName: command.firstName,
     lastName: command.lastName,
     organization: command.organization,
+    ...(gender !== undefined && { gender }),
+    ...(metadata?.length && { metadata }),
   });
 
   const idpLink = await addIDPLink({

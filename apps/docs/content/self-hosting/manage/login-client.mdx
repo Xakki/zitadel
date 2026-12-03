@@ -34,6 +34,16 @@ For example:
 docker run -p 3000:3000 -v /path/on/your/host/login-client.pat:/path/in/container/login-client.pat:ro -e ZITADEL_SERVICE_USER_TOKEN_FILE=/path/in/container/login-client.pat ghcr.io/zitadel/zitadel-login:latest
 ```
 
+### Optional identity provider visibility by locale
+
+Set `ZITADEL_LOGIN_IDP_LOCALE_ALLOWLIST` on the Login V2 server to a JSON object mapping OIDC client IDs to identity provider IDs and their locale allowlists. Use the immutable provider ID, not its name or type. For example:
+
+```bash
+ZITADEL_LOGIN_IDP_LOCALE_ALLOWLIST='{"oidc-client-id":{"provider-a-id":["ru"],"provider-b-id":["en-US","de"]}}'
+```
+
+Login V2 uses the first well-formed, supported `ui_locales` tag from the matching OIDC authorization request and compares base languages (for example, `en-US` matches `en`). A missing or empty provider allowlist leaves that provider unrestricted. If the setting is unset, invalid, or larger than 16 KiB, the client or hint is unavailable, or no eligible button matches, the original eligible choices are shown. This setting only changes which provider buttons are displayed; it does not change sign-in policy or the UI language.
+
 ## Session cookie signing
 
 The Login UI stores the sessions of a browser in an `httpOnly` cookie and signs every entry, so that a tampered or guessed session ID is ignored.

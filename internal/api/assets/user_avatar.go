@@ -50,13 +50,14 @@ func (l *myHumanAvatarUploader) UploadAsset(ctx context.Context, orgID string, u
 }
 
 func (h *Handler) GetMyUserAvatar() Downloader {
-	return &myHumanAvatarDownloader{}
+	return &myHumanAvatarDownloader{commands: h.commands}
 }
 
-type myHumanAvatarDownloader struct{}
+type myHumanAvatarDownloader struct{ commands *command.Commands }
 
-func (l *myHumanAvatarDownloader) ObjectName(ctx context.Context, path string) (string, error) {
-	return domain.GetHumanAvatarAssetPath(authz.GetCtxData(ctx).UserID), nil
+func (l *myHumanAvatarDownloader) ObjectName(ctx context.Context, _ string) (string, error) {
+	ctxData := authz.GetCtxData(ctx)
+	return l.commands.HumanAvatarKey(ctx, ctxData.UserID, ctxData.ResourceOwner)
 }
 
 func (l *myHumanAvatarDownloader) ResourceOwner(ctx context.Context, _ string) string {

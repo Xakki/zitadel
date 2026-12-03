@@ -309,6 +309,7 @@ func startZitadel(ctx context.Context, config *Config, masterKey string, server 
 	if err != nil {
 		return fmt.Errorf("cannot start commands: %w", err)
 	}
+	commands.ConfigureVKAvatarImport(config.VKAvatarImportEnabled)
 	defer commands.Close(ctx) // wait for background jobs
 
 	// sink Server is stubbed out in production builds, see function's godoc.

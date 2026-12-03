@@ -538,6 +538,71 @@ describe("cookies", () => {
       expect(sentCookieSize(writtenValues()[0])).toBeLessThanOrEqual(3800);
     });
 
+    function atEncodedSize(sessions: Cookie[], size: number): Cookie[] {
+      const [current, ...others] = sessions;
+      const tokenLength = current.token.length + size - sentCookieSize(stored(...sessions).value);
+      expect(tokenLength).toBeGreaterThan(0);
+      const sized = [{ ...current, token: "x".repeat(tokenLength) }, ...others];
+      expect(sentCookieSize(stored(...sized).value)).toBe(size);
+      return sized;
+    }
+
+    function withoutProvider({ provider: _provider, ...session }: Cookie): Cookie {
+      return session;
+    }
+
+    function expectWrittenCookies(expected: Cookie[]) {
+      const actual = lastWrittenSessions();
+      expect(actual.map(({ sig: _sig, ...session }) => session)).toEqual(expected);
+      expect(actual.every((session) => verifySession(session))).toBe(true);
+      expect(sentCookieSize(writtenValues()[0])).toBeLessThanOrEqual(3800);
+    }
+
+    it("should drop expired then oldest provider descriptors only until the cookie fits", async () => {
+      const now = Date.now();
+      const current = realisticSession(9, { provider: "yandex", changeTs: `${now - 10000}` });
+      const recent = realisticSession(3, { provider: "google", changeTs: `${now - 1000}` });
+      const oldest = realisticSession(1, { provider: "vkid", changeTs: `${now - 4000}` });
+      const middle = realisticSession(2, { provider: "yandex", changeTs: `${now - 3000}` });
+      const expired = realisticSession(4, { provider: "google", expirationTs: `${now - 1000}`, changeTs: `${now}` });
+      const filler = [realisticSession(5), realisticSession(6)];
+      const existing = [recent, oldest, ...filler, middle, expired];
+      const withoutExpired = [recent, oldest, ...filler, middle, withoutProvider(expired)];
+      const withoutBoth = [recent, withoutProvider(oldest), ...filler, middle, withoutProvider(expired)];
+
+      const [first] = atEncodedSize([current, ...withoutExpired], 3800);
+      expect(sentCookieSize(stored(first, ...existing).value)).toBeGreaterThan(3800);
+      mockCookies.get.mockReturnValue(stored(...existing));
+      await addSessionToCookie({ session: Object.freeze(first) });
+      expectWrittenCookies([first, ...withoutExpired]);
+
+      const [second] = atEncodedSize([current, ...withoutBoth], 3800);
+      expect(sentCookieSize(stored(second, ...withoutExpired).value)).toBeGreaterThan(3800);
+      mockCookies.set.mockClear();
+      await addSessionToCookie({ session: Object.freeze(second) });
+      expectWrittenCookies([second, ...withoutBoth]);
+    });
+
+    it("should keep every descriptor when the encoded cookie fits exactly", async () => {
+      const [current, ...existing] = atEncodedSize(
+        [realisticSession(9, { provider: "yandex" }), ...Array.from({ length: 6 }, (_, i) => realisticSession(i, { provider: "google" }))],
+        3800,
+      );
+      mockCookies.get.mockReturnValue(stored(...existing));
+      await addSessionToCookie({ session: current });
+      expectWrittenCookies([current, ...existing]);
+    });
+
+    it("should drop the current provider descriptor instead of evicting a session", async () => {
+      const existing = Array.from({ length: 6 }, (_, i) => realisticSession(i));
+      const [current] = atEncodedSize([realisticSession(9), ...existing], 3800);
+      const withProvider = Object.freeze({ ...current, provider: "yandex" as const });
+      expect(sentCookieSize(stored(withProvider, ...existing).value)).toBeGreaterThan(3800);
+      mockCookies.get.mockReturnValue(stored(...existing));
+      await addSessionToCookie({ session: withProvider });
+      expectWrittenCookies([current, ...existing]);
+    });
+
     it("should evict by least recent changeTs, not by position in the cookie", async () => {
       // position 0 holds the most recently changed entry
       const existing = Array.from({ length: 8 }, (_, i) => realisticSession(i, { changeTs: `${1761480000000 - i * 1000}` }));

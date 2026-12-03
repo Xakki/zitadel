@@ -47,9 +47,10 @@ func (c *Commands) RemoveHumanAvatar(ctx context.Context, orgID, userID string) 
 	if existingUser.UserState == domain.UserStateUnspecified || existingUser.UserState == domain.UserStateDeleted {
 		return nil, zerrors.ThrowNotFound(nil, "USER-35N8f", "Errors.Users.NotFound")
 	}
-	err = c.removeAsset(ctx, orgID, existingUser.Avatar)
-	if err != nil {
-		return nil, err
+	if existingUser.Avatar != "" {
+		if err = c.removeAsset(ctx, orgID, existingUser.Avatar); err != nil {
+			return nil, err
+		}
 	}
 	userAgg := UserAggregateFromWriteModel(&existingUser.WriteModel)
 	pushedEvents, err := c.eventstore.Push(ctx, user.NewHumanAvatarRemovedEvent(ctx, userAgg, existingUser.Avatar))

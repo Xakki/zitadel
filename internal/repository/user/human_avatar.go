@@ -8,9 +8,10 @@ import (
 )
 
 const (
-	avatarEventPrefix      = humanEventPrefix + "avatar."
-	HumanAvatarAddedType   = avatarEventPrefix + "added"
-	HumanAvatarRemovedType = avatarEventPrefix + "removed"
+	avatarEventPrefix         = humanEventPrefix + "avatar."
+	HumanAvatarAddedType      = avatarEventPrefix + "added"
+	HumanAvatarRemovedType    = avatarEventPrefix + "removed"
+	HumanVKAvatarImportedType = avatarEventPrefix + "vk.imported"
 )
 
 type HumanAvatarAddedEvent struct {
@@ -59,4 +60,30 @@ func HumanAvatarRemovedEventMapper(event eventstore.Event) (eventstore.Event, er
 	}
 
 	return &HumanAvatarRemovedEvent{RemovedEvent: *e.(*asset.RemovedEvent)}, nil
+}
+
+type HumanVKAvatarImportedEvent struct {
+	*eventstore.BaseEvent  `json:"-"`
+	StoreKey               string `json:"storeKey"`
+	ProviderID             string `json:"providerId"`
+	ExpectedAvatarSequence uint64 `json:"expectedAvatarSequence"`
+}
+
+func NewHumanVKAvatarImportedEvent(ctx context.Context, aggregate *eventstore.Aggregate, storeKey, providerID string, expectedAvatarSequence uint64) *HumanVKAvatarImportedEvent {
+	return &HumanVKAvatarImportedEvent{
+		BaseEvent:              eventstore.NewBaseEventForPush(ctx, aggregate, HumanVKAvatarImportedType),
+		StoreKey:               storeKey,
+		ProviderID:             providerID,
+		ExpectedAvatarSequence: expectedAvatarSequence,
+	}
+}
+
+func (e *HumanVKAvatarImportedEvent) Payload() any { return e }
+
+func (e *HumanVKAvatarImportedEvent) Fields() []*eventstore.FieldOperation { return nil }
+
+func (e *HumanVKAvatarImportedEvent) UniqueConstraints() []*eventstore.UniqueConstraint { return nil }
+
+func (e *HumanVKAvatarImportedEvent) SetBaseEvent(event *eventstore.BaseEvent) {
+	e.BaseEvent = event
 }

@@ -6,6 +6,7 @@ import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";
 import { getSessionCookieById } from "@/lib/server/cookies";
+import { getVisibleIdentityProviders } from "@/lib/server/idp-locale-visibility";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { loadMostRecentSession } from "@/lib/server/session";
 import { checkUserVerification } from "@/lib/server/verify-helper";
@@ -183,7 +184,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
 
             <SignInWithIdp
               showLabel={false}
-              identityProviders={identityProviders}
+              identityProviders={await getVisibleIdentityProviders({ identityProviders, requestId, serviceConfig })}
               requestId={requestId}
               organization={sessionWithData.factors?.user?.organizationId}
               sessionId={sessionWithData.id} // tell the callback function to link the IDP

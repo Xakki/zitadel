@@ -1,5 +1,62 @@
 import "server-only";
 
+import { getValidLocaleFromLanguageTag } from "./auth-utils";
+
+const MAX_IDP_LOCALE_ALLOWLIST_BYTES = 16 * 1024;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function isConfigId(value: string): boolean {
+  return !!value && value.length <= 256 && !/\s/.test(value);
+}
+
+export function getIdpLocaleAllowlist(): Map<string, Map<string, Set<string>>> | undefined {
+  const raw = process.env.ZITADEL_LOGIN_IDP_LOCALE_ALLOWLIST;
+  if (!raw || Buffer.byteLength(raw, "utf8") > MAX_IDP_LOCALE_ALLOWLIST_BYTES) {
+    return;
+  }
+
+  let config: unknown;
+  try {
+    config = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (!isRecord(config)) {
+    return;
+  }
+
+  const clients = new Map<string, Map<string, Set<string>>>();
+  for (const [clientId, entries] of Object.entries(config)) {
+    if (!isConfigId(clientId) || !isRecord(entries)) {
+      return;
+    }
+    const providers = new Map<string, Set<string>>();
+    for (const [providerId, tags] of Object.entries(entries)) {
+      if (!isConfigId(providerId) || !Array.isArray(tags)) {
+        return;
+      }
+      const locales = new Set<string>();
+      for (const tag of tags) {
+        const locale = getValidLocaleFromLanguageTag(tag);
+        if (!locale) {
+          return;
+        }
+        locales.add(locale);
+      }
+      if (locales.size) {
+        providers.set(providerId, locales);
+      }
+    }
+    if (providers.size) {
+      clients.set(clientId, providers);
+    }
+  }
+  return clients.size ? clients : undefined;
+}
+
 /**
  * Checks if system user credentials are available for JWT authentication.
  *

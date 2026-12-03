@@ -229,6 +229,16 @@ func DownloadHandleFunc(s AssetsService, downloader Downloader) func(http.Respon
 			s.ErrorHandler()(w, r, fmt.Errorf("file not found: %v", path), http.StatusNotFound)
 			return
 		}
+		if objectKey, _, _ := strings.Cut(objectName, "?v="); objectKey != "" {
+			if userID, reserved := command.VKAvatarKeyOwner(objectKey); reserved {
+				w.Header().Set(http_util.CacheControl, "private, no-store")
+				activeKey, err := s.Commands().HumanAvatarKey(ctx, userID, resourceOwner)
+				if err != nil || activeKey != objectKey {
+					http.NotFound(w, r)
+					return
+				}
+			}
+		}
 		if err = GetAsset(w, r, resourceOwner, objectName, s.Storage()); err != nil {
 			s.ErrorHandler()(w, r, err, http.StatusInternalServerError)
 		}

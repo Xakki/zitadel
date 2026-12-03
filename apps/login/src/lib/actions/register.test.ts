@@ -105,6 +105,23 @@ describe("registerUserAndLinkToIDP", () => {
     );
   });
 
+  test("carries non-editable fields only from the verified create action", async () => {
+    const metadata = [{ key: "vkid.birthdate", value: new TextEncoder().encode("2000-01-01") }];
+    zitadel.retrieveIDPIntent.mockResolvedValue({
+      idpInformation: { idpId: "idp-1", userId: "external-user" },
+      userAction: {
+        case: "createUser",
+        value: { userType: { case: "human", value: { profile: { gender: 2, familyName: "Initial" } } }, metadata },
+      },
+    });
+
+    await registerUserAndLinkToIDP({ ...command, gender: 1, metadata: [] } as any);
+
+    expect(zitadel.addHumanUser).toHaveBeenCalledWith(
+      expect.objectContaining({ lastName: command.lastName, gender: 2, metadata }),
+    );
+  });
+
   test("creates no user when the intent can't be retrieved", async () => {
     zitadel.retrieveIDPIntent.mockRejectedValue(new Error("invalid intent token"));
 

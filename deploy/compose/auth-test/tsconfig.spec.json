@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "outDir": "./out-tsc/spec", "types": ["jasmine"] },
+  "include": [
+    "src/app/modules/providers/ext-provider/ext-provider-requests.spec.ts",
+    "src/app/services/login-policy.service.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

@@ -1,3 +1,8 @@
 * text=auto eol=lf
 *.{cmd,[cC][mM][dD]} text eol=crlf
 *.{bat,[bB][aA][tT]} text eol=crlf
+
+# Preserve the pinned Yandex ID artwork byte for byte.
+/console/src/assets/images/idp/yandex.svg -text !eol whitespace=cr-at-eol
+/apps/login/public/idp/yandex.svg -text !eol whitespace=cr-at-eol
+/internal/api/ui/login/static/resources/images/idp/yandex.svg -text !eol whitespace=cr-at-eol

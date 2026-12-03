@@ -1,0 +1,32 @@
+FROM harbor.xakki.ru/external/golang:1.25-bookworm AS go
+FROM harbor.xakki.ru/external/node:24-trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates chromium curl git unzip xz-utils \
+    && rm -rf /var/lib/apt/lists/* \
+    && corepack enable \
+    && install -d -o node -g node /src /cache/go-build \
+    && touch /cache/go-build/.auth-test-seed
+COPY --from=go /usr/local/go /usr/local/go
+ENV PATH=/usr/local/go/bin:$PATH HOME=/home/node \
+    CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOMAXPROCS=4 \
+    CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NG_CLI_ANALYTICS=false \
+    NEXT_TELEMETRY_DISABLED=1 CHROME_BIN=/usr/bin/chromium
+WORKDIR /src
+USER node
+COPY --chown=node:node . .
+RUN bash deploy/compose/auth-test/prepare.sh
+# Run the verified toolchain directly so offline Go never resolves it as a module.
+RUN set -eu; \
+    goroot="$(go env GOROOT)"; \
+    ln -s "$goroot" /home/node/.auth-test-go; \
+    export PATH="/home/node/.auth-test-go/bin:$PATH" GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off; \
+    toolchain="$(awk '$1 == "toolchain" { print $2 }' go.mod)"; \
+    version="$(go env GOVERSION)"; \
+    if [ "$version" != "$toolchain" ]; then \
+      printf 'Expected toolchain %s, got %s\n' "$toolchain" "$version" >&2; exit 1; \
+    fi; \
+    go list -mod=readonly github.com/stretchr/testify/assert
+ENV PATH=/home/node/.auth-test-go/bin:$PATH GOTOOLCHAIN=local \
+    GOCACHE=/cache/go-build GOPROXY=off GOSUMDB=off COREPACK_ENABLE_NETWORK=0
+CMD ["bash", "deploy/compose/auth-test/test.sh"]

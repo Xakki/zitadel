@@ -29,6 +29,8 @@ type SessionCommands struct {
 
 	sessionWriteModel *SessionWriteModel
 	intentWriteModel  *IDPIntentWriteModel
+	intentUserID      string
+	intentUserOwner   string
 	eventstore        *eventstore.Eventstore
 	eventCommands     []eventstore.Command
 
@@ -134,6 +136,8 @@ func CheckIntent(intentID, token string) SessionCommand {
 				return nil, zerrors.ThrowPreconditionFailed(nil, "COMMAND-O8xk3w", "Errors.Intent.OtherUser")
 			}
 		}
+		cmd.intentUserID = cmd.sessionWriteModel.UserID
+		cmd.intentUserOwner = cmd.sessionWriteModel.UserResourceOwner
 		cmd.IntentChecked(ctx, cmd.now())
 		return nil, nil
 	}
@@ -416,6 +420,7 @@ func (c *Commands) updateSession(ctx context.Context, checks *SessionCommands, m
 	}
 	changed := sessionWriteModelToSessionChanged(checks.sessionWriteModel)
 	changed.NewToken = sessionToken
+	c.importSessionVKAvatar(ctx, checks)
 	return changed, nil
 }
 

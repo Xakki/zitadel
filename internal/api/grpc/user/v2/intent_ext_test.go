@@ -152,6 +152,66 @@ func TestServer_RetrieveIdentityProviderIntent_extProviders(t *testing.T) {
 	}
 }
 
+func TestServer_RetrieveIdentityProviderIntent_vkProfile(t *testing.T) {
+	const avatar = "https://cdn.example.com/avatar.jpg"
+	const vkClaims = `"birthday":"29.02.2000","sex":"2","avatar":"` + avatar + `"`
+	wantMetadata := []*user.Metadata{
+		{Key: "vkid.birthdate", Value: []byte("2000-02-29")},
+		{Key: "vkid.avatar_url", Value: []byte(avatar)},
+	}
+	male := user.Gender_GENDER_MALE
+	for _, tt := range []struct {
+		name, linkedUser, payload string
+		added                     func(context.Context, *crypto.CryptoValue, repo_idp.Options) eventstore.Command
+		gender                    *user.Gender
+		metadata                  []*user.Metadata
+	}{
+		{name: "new VK user", payload: `{"user_id":"42","last_name":"Surname",` + vkClaims + `}`, added: vkAddedEvent, gender: &male, metadata: wantMetadata},
+		{name: "existing VK user", linkedUser: "linked", payload: `{"user_id":"42","last_name":"Surname",` + vkClaims + `}`, added: vkAddedEvent, gender: &male, metadata: wantMetadata},
+		{name: "partial VK claims do not clear saved fields", linkedUser: "linked", payload: `{"user_id":"42","birthday":"29.02","sex":0,"avatar":{}}`, added: vkAddedEvent},
+		{name: "similarly named Yandex claims do not sync", linkedUser: "linked", payload: `{"id":"42","last_name":"Surname",` + vkClaims + `}`, added: yandexAddedEvent},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newIntentFixture(t)
+			secret, err := crypto.Encrypt([]byte(extSecret), f.alg)
+			require.NoError(t, err)
+			provider := tt.added(f.ctx, secret, repo_idp.Options{AssumeEmailVerified: true})
+			successURL, err := url.Parse("https://login.example.com/success")
+			require.NoError(t, err)
+			f.repo.ExpectFilterEvents(
+				repoEvent(t, idpintent.NewStartedEvent(f.ctx, extIntentAggregate(), successURL, successURL, extIDPID, "", nil)),
+				repoEvent(t, idpintent.NewSucceededEvent(f.ctx, extIntentAggregate(), []byte(tt.payload), "42", "external", tt.linkedUser, nil, nil, "", time.Now().Add(time.Hour))),
+			)
+			f.repo.ExpectFilterEvents(repoEvent(t, provider))
+			f.repo.ExpectFilterEvents(repoEvent(t, provider))
+
+			resp, err := f.server.RetrieveIdentityProviderIntent(f.ctx, connect.NewRequest(&user.RetrieveIdentityProviderIntentRequest{
+				IdpIntentId: extIntentID, IdpIntentToken: extIntentSecret,
+			}))
+			require.NoError(t, err)
+			if tt.linkedUser == "" {
+				create := resp.Msg.GetCreateUser()
+				require.NotNil(t, create)
+				require.Equal(t, "Surname", create.GetHuman().GetProfile().GetFamilyName())
+				require.Equal(t, user.Gender_GENDER_MALE, create.GetHuman().GetProfile().GetGender())
+				require.Equal(t, tt.metadata, create.GetMetadata())
+				return
+			}
+			update := resp.Msg.GetUpdateUser()
+			require.NotNil(t, update)
+			require.Equal(t, tt.linkedUser, update.GetUserId())
+			profile := update.GetHuman().GetProfile()
+			if tt.name == "partial VK claims do not clear saved fields" {
+				require.Nil(t, profile.FamilyName)
+			} else {
+				require.Equal(t, "Surname", profile.GetFamilyName())
+			}
+			require.Equal(t, tt.gender, profile.Gender)
+			require.Equal(t, tt.metadata, update.GetMetadata())
+		})
+	}
+}
+
 func TestServer_StartIdentityProviderIntent_extProviders(t *testing.T) {
 	tests := []struct {
 		name      string

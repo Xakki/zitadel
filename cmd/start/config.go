@@ -89,6 +89,8 @@ type Config struct {
 	Telemetry           *handlers.TelemetryPusherConfig
 	ServicePing         *serviceping.Config
 	HTTPClient          *http.ClientConfig
+
+	VKAvatarImportEnabled bool
 }
 
 type QuotasConfig struct {

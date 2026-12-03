@@ -27,6 +27,7 @@ import (
 	"github.com/zitadel/zitadel/internal/idp/providers/oauth"
 	"github.com/zitadel/zitadel/internal/idp/providers/oidc"
 	"github.com/zitadel/zitadel/internal/idp/providers/saml"
+	"github.com/zitadel/zitadel/internal/idp/providers/vkid"
 	"github.com/zitadel/zitadel/internal/idp/providers/zitadel"
 	"github.com/zitadel/zitadel/internal/query"
 	"github.com/zitadel/zitadel/internal/zerrors"
@@ -208,17 +209,46 @@ func (s *Server) RetrieveIdentityProviderIntent(ctx context.Context, req *connec
 	if err != nil {
 		return nil, err
 	}
+	vkUser, _ := idpUser.(*vkid.User)
+	gender, metadata := vkProfile(vkUser)
 	if providerOptions.AssumeEmailVerified {
 		idpUser = idp.AssumeEmailVerified(idpUser)
 	}
 	if idpIntent.UserId == "" {
 		idpIntent.AddHumanUser = idpUserToAddHumanUser(idpUser, idpIntent.IdpInformation.IdpId) //nolint:staticcheck
-		idpIntent.UserAction = idpUserToCreateUser(idpUser, idpIntent.IdpInformation.IdpId)
+		create := idpUserToCreateUser(idpUser, idpIntent.IdpInformation.IdpId)
+		create.CreateUser.GetHuman().GetProfile().Gender = gender
+		create.CreateUser.Metadata = append(create.CreateUser.Metadata, metadata...)
+		idpIntent.UserAction = create
 	} else {
 		idpIntent.UpdateHumanUser = idpUserToUpdateHumanUser(intent.UserID, idpUser) //nolint:staticcheck
-		idpIntent.UserAction = idpUserToUpdateUser(intent.UserID, idpUser)
+		update := idpUserToUpdateUser(intent.UserID, idpUser)
+		update.UpdateUser.GetHuman().GetProfile().Gender = gender
+		update.UpdateUser.Metadata = append(update.UpdateUser.Metadata, metadata...)
+		idpIntent.UserAction = update
 	}
 	return connect.NewResponse(idpIntent), nil
+}
+
+func vkProfile(vkUser *vkid.User) (gender *user.Gender, metadata []*user.Metadata) {
+	if vkUser == nil {
+		return nil, nil
+	}
+	switch vkUser.Gender() {
+	case domain.GenderFemale:
+		value := user.Gender_GENDER_FEMALE
+		gender = &value
+	case domain.GenderMale:
+		value := user.Gender_GENDER_MALE
+		gender = &value
+	}
+	if birthday := vkUser.BirthdayDate(); birthday != "" {
+		metadata = append(metadata, &user.Metadata{Key: "vkid.birthdate", Value: []byte(birthday)})
+	}
+	if avatarURL := vkUser.ProfileAvatarURL(); avatarURL != "" {
+		metadata = append(metadata, &user.Metadata{Key: "vkid.avatar_url", Value: []byte(avatarURL)})
+	}
+	return gender, metadata
 }
 
 type rawUserMapper struct {

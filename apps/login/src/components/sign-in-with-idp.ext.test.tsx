@@ -12,6 +12,7 @@ vi.mock("@/lib/actions/idp", () => ({ redirectToIdp }));
 
 const identityProviders = [
   create(IdentityProviderSchema, { id: "yandex-1", name: "Yandex", type: IdentityProviderType.YANDEX }),
+  create(IdentityProviderSchema, { id: "unsupported", type: 999 as IdentityProviderType }),
   create(IdentityProviderSchema, { id: "vk-1", name: "My VK", type: IdentityProviderType.VKID }),
 ];
 
@@ -30,15 +31,15 @@ describe("<SignInWithIdp /> with Yandex ID and VK ID", () => {
   });
   afterEach(cleanup);
 
-  test("renders a labelled button for each provider", () => {
+  test("renders a labelled button for each supported provider", () => {
     renderList();
 
-    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Sign in with Yandex ID", "VK ID"]);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Yandex ID", "VK ID"]);
   });
 
   // redirectToIdp is the only start path that adds the IdP flow proof, so the buttons must submit through it
   test.each([
-    ["Sign in with Yandex ID", "yandex-1", "yandex"],
+    ["Yandex ID", "yandex-1", "yandex"],
     ["VK ID", "vk-1", "vkid"],
   ])("%s submits to redirectToIdp with its slug", async (label, id, slug) => {
     renderList();

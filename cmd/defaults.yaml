@@ -509,6 +509,9 @@ Machine:
     #   Url: "http://169.254.169.254/metadata/instance?api-version=2021-02-01" # ZITADEL_MACHINE_IDENTIFICATION_WEBHOOK_URL
     #   JPath: "$.compute.vmId" # ZITADEL_MACHINE_IDENTIFICATION_WEBHOOK_JPATH
 
+# Enable avatar import from verified native VK ID intents (ZITADEL_VKAVATARIMPORTENABLED).
+VKAvatarImportEnabled: false
+
 # Storage for assets like user avatar, organization logo, icon, font, ...
 AssetStorage:
   Type: db # ZITADEL_ASSET_STORAGE_TYPE

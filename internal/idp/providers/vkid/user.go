@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
 	"golang.org/x/text/language"
 
@@ -20,6 +22,7 @@ var (
 	_ idp.User = (*User)(nil)
 
 	userIDNumberRegexp = regexp.MustCompile(`^[0-9]+$`)
+	birthdayRegexp     = regexp.MustCompile(`^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}$`)
 	errUserIDType      = errors.New("user_id must be a string or an integer")
 )
 
@@ -64,11 +67,60 @@ type User struct {
 	Email     domain.EmailAddress `json:"email,omitempty"`
 	Phone     domain.PhoneNumber  `json:"phone,omitempty"`
 	Avatar    string              `json:"avatar,omitempty"`
-	// The following fields are not used, so their types are not restricted.
+	// An invalid optional claim must not prevent authentication.
 	Birthday json.RawMessage `json:"birthday,omitempty"`
 	Sex      json.RawMessage `json:"sex,omitempty"`
 	// Verified is the blue check mark of public figures. It says nothing about the email.
 	Verified json.RawMessage `json:"verified,omitempty"`
+}
+
+func (u *User) UnmarshalJSON(data []byte) error {
+	type user User
+	var payload struct {
+		*user
+		Avatar json.RawMessage `json:"avatar"`
+	}
+	payload.user = (*user)(u)
+	if err := json.Unmarshal(data, &payload); err != nil {
+		return err
+	}
+	u.Avatar = ""
+	_ = json.Unmarshal(payload.Avatar, &u.Avatar)
+	return nil
+}
+
+// BirthdayDate returns a complete VK birthday as a calendar date, or an empty string.
+func (u *User) BirthdayDate() string {
+	var birthday string
+	if json.Unmarshal(u.Birthday, &birthday) != nil || !birthdayRegexp.MatchString(birthday) {
+		return ""
+	}
+	date, err := time.Parse("2.1.2006", birthday)
+	if err != nil || date.Year() == 0 {
+		return ""
+	}
+	return date.Format(time.DateOnly)
+}
+
+// Gender returns the gender represented by VK's numeric sex code.
+func (u *User) Gender() domain.Gender {
+	switch string(bytes.TrimSpace(u.Sex)) {
+	case `1`, `"1"`:
+		return domain.GenderFemale
+	case `2`, `"2"`:
+		return domain.GenderMale
+	default:
+		return domain.GenderUnspecified
+	}
+}
+
+// ProfileAvatarURL returns a stored profile reference, not a URL approved for fetching.
+func (u *User) ProfileAvatarURL() string {
+	parsed, err := url.Parse(u.Avatar)
+	if err != nil || parsed.Scheme != "https" || parsed.Hostname() == "" || parsed.User != nil {
+		return ""
+	}
+	return u.Avatar
 }
 
 // GetID is an implementation of the [idp.User] interface.

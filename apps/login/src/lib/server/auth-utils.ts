@@ -61,6 +61,18 @@ export function getValidLocaleFromUILocales(uiLocales: string[] | undefined): st
   return null;
 }
 
+export function getValidLocaleFromLanguageTag(tag: unknown): string | null {
+  if (typeof tag !== "string" || !tag || tag.length > 128) {
+    return null;
+  }
+  try {
+    Intl.getCanonicalLocales(tag);
+  } catch {
+    return null;
+  }
+  return getValidLocaleFromUILocales([tag]);
+}
+
 /**
  * Validate authentication request parameters
  */

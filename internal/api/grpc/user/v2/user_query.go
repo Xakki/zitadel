@@ -16,6 +16,11 @@ func (s *Server) GetUserByID(ctx context.Context, req *connect.Request[user.GetU
 	if err != nil {
 		return nil, err
 	}
+	if resp.Human != nil {
+		if key, err := s.command.HumanAvatarKey(ctx, resp.ID, resp.ResourceOwner); err == nil {
+			resp.Human.AvatarKey = key
+		}
+	}
 	return connect.NewResponse(&user.GetUserByIDResponse{
 		Details: object.DomainToDetailsPb(&domain.ObjectDetails{
 			Sequence:      resp.Sequence,

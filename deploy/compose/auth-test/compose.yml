@@ -1,0 +1,14 @@
+services:
+  tests:
+    image: localhost/auth-zitadel:test
+    pull_policy: never
+    network_mode: none
+    restart: 'no'
+    labels:
+      pro.xakki.auth-test.run: '${AUTH_TEST_RUN:?test runner must set AUTH_TEST_RUN}'
+    volumes:
+      - cache:/cache
+volumes:
+  cache:
+    labels:
+      pro.xakki.auth-test.volume: go-build-cache
