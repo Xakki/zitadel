@@ -21,6 +21,7 @@ import {
 import { Code, ConnectError, Duration, create } from "@zitadel/client";
 import { Factors } from "@zitadel/proto/zitadel/session/v2/session_pb";
 import { Checks, ChecksJson, ChecksSchema } from "@zitadel/proto/zitadel/session/v2/session_service_pb";
+import { SetMetadataEntrySchema } from "@zitadel/proto/zitadel/user/v2/user_pb";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 
@@ -253,7 +254,7 @@ export async function registerUserAndLinkToIDP(
   // Keep the form's names and email, but take non-editable profile fields only from the verified intent.
   const createAction = intent?.userAction?.case === "createUser" ? intent.userAction.value : undefined;
   const gender = createAction?.userType?.case === "human" ? createAction.userType.value.profile?.gender : undefined;
-  const metadata = createAction?.metadata;
+  const metadata = createAction?.metadata.map(({ key, value }) => create(SetMetadataEntrySchema, { key, value }));
   const addUserResponse = await addHumanUser({
     serviceConfig,
     email: command.email,

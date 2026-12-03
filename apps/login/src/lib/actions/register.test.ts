@@ -1,4 +1,7 @@
 import { registerUserAndLinkToIDP } from "@/lib/actions/register";
+import { create } from "@zitadel/client";
+import { SetMetadataEntrySchema } from "@zitadel/proto/zitadel/user/v2/user_pb";
+import { RetrieveIdentityProviderIntentResponseSchema } from "@zitadel/proto/zitadel/user/v2/user_service_pb";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("@/lib/server/zitadel", () => ({
@@ -106,19 +109,28 @@ describe("registerUserAndLinkToIDP", () => {
   });
 
   test("carries non-editable fields only from the verified create action", async () => {
-    const metadata = [{ key: "vkid.birthdate", value: new TextEncoder().encode("2000-01-01") }];
-    zitadel.retrieveIDPIntent.mockResolvedValue({
-      idpInformation: { idpId: "idp-1", userId: "external-user" },
-      userAction: {
-        case: "createUser",
-        value: { userType: { case: "human", value: { profile: { gender: 2, familyName: "Initial" } } }, metadata },
-      },
-    });
+    const birthdate = { key: "vkid.birthdate", value: new TextEncoder().encode("2000-01-01") };
+    zitadel.retrieveIDPIntent.mockResolvedValue(
+      create(RetrieveIdentityProviderIntentResponseSchema, {
+        idpInformation: { idpId: "idp-1", userId: "external-user" },
+        userAction: {
+          case: "createUser",
+          value: {
+            userType: { case: "human", value: { profile: { gender: 2, familyName: "Initial" } } },
+            metadata: [birthdate],
+          },
+        },
+      }),
+    );
 
     await registerUserAndLinkToIDP({ ...command, gender: 1, metadata: [] } as any);
 
     expect(zitadel.addHumanUser).toHaveBeenCalledWith(
-      expect.objectContaining({ lastName: command.lastName, gender: 2, metadata }),
+      expect.objectContaining({
+        lastName: command.lastName,
+        gender: 2,
+        metadata: [create(SetMetadataEntrySchema, birthdate)],
+      }),
     );
   });
 
